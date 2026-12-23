@@ -1,13 +1,13 @@
 {
-  "originHash" : "6ad4866e8424678425b80b5c9a0a08f6edacaebe86d0a3990da0d5e474c230e6",
+  "originHash" : "6877a23bfdbb68d335b5f52e5adc632b788f698360a3788ab1d4e2bfe1a3004a",
   "pins" : [
     {
       "identity" : "semanticversion",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SwiftPackageIndex/SemanticVersion.git",
       "state" : {
-        "revision" : "330bab3e41aad91fb3b1b0f779d1325738e54b93",
-        "version" : "0.5.3"
+        "revision" : "c2b5dffeeb4c7a3a212764e5b0043c48e7de4cc7",
+        "version" : "0.5.4"
       }
     },
     {
