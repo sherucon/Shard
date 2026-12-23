@@ -113,7 +113,7 @@ extension ProgressRailView {
     private func textColor(for state: PhaseState) -> Color {
         switch state {
         case .completed: .primary
-        case .active: .accentColor
+        case .active: Color("AccentColor")
         case .upcoming: .secondary
         case .superseded: .secondary.opacity(0.4)
         }

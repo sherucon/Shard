@@ -82,7 +82,7 @@ extension LogViewerView {
                 .padding(.vertical, 3)
                 .background(
                     filterMode == mode
-                        ? Color.accentColor.opacity(0.15)
+                        ? Color("AccentColor").opacity(0.15)
                         : Color.clear,
                     in: RoundedRectangle(cornerRadius: 4)
                 )

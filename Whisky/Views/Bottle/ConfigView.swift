@@ -189,7 +189,7 @@ struct ConfigView: View {
             DiagnosticsReportView(
                 title: String(localized: "config.stability.report.title"),
                 report: stabilityDiagnosticReport,
-                defaultFilenamePrefix: "whisky-stability-diagnostics"
+                defaultFilenamePrefix: "shard-stability-diagnostics"
             )
         }
         // Both item-based: presenting on a flag while the content reads a

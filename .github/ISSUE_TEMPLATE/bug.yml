@@ -5,10 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to file a bug. The quickest way is **Help → Report a Problem…** in Whisky: it fills in this form, including the diagnostics, and saves a ZIP you can drag into the issue. Before submitting, please:
+        Thanks for taking the time to file a bug. The quickest way is **Help → Report a Problem…** in Shard: it fills in this form, including the diagnostics, and saves a ZIP you can drag into the issue. Before submitting, please:
         - You can write in your own language (中文 / 日本語 / 한국어 / русский / español / français / Deutsch…). The maintainer reads every issue through a translator.
-        - Search [existing issues](https://github.com/frankea/Whisky/issues?q=is%3Aissue) — your bug may already be reported.
-        - Check the [troubleshooting docs](https://github.com/frankea/Whisky/blob/main/docs/) — many common issues have known fixes.
+        - Search [existing issues](https://github.com/sherucon/Shard/issues?q=is%3Aissue) — your bug may already be reported.
+        - Check the [troubleshooting docs](https://github.com/sherucon/Shard/blob/main/docs/) — many common issues have known fixes.
         - For game-specific compatibility problems, use the **Game Compatibility Report** template instead.
   - type: textarea
     id: description
@@ -23,7 +23,7 @@ body:
       label: Steps to reproduce
       description: Detailed step-by-step instructions to trigger the bug.
       placeholder: |
-        1. Open Whisky
+        1. Open Shard
         2. Click "..."
         3. Observe ...
     validations:
@@ -48,23 +48,23 @@ body:
   - type: textarea
     id: diagnostics
     attributes:
-      label: Diagnostics (filled in by Whisky)
+      label: Diagnostics (filled in by Shard)
       description: Filled in by **Help → Report a Problem…** with your system, bottle settings and any crash diagnosis. Leave it as it is, or empty if you are filing by hand.
     validations:
       required: false
   - type: input
-    id: whisky-version
+    id: shard-version
     attributes:
-      label: Whisky version
-      description: From **Whisky → About Whisky**.
-      placeholder: "e.g., 3.10.2"
+      label: Shard version
+      description: From **Shard → About Shard**.
+      placeholder: "e.g., 0.1.0"
     validations:
       required: true
   - type: dropdown
     id: mac-version
     attributes:
       label: macOS version
-      description: This fork requires macOS 15 (Sequoia) or later.
+      description: Shard requires macOS 15 (Sequoia) or later.
       options:
         - "Sequoia (macOS 15.0)"
         - "Sequoia (macOS 15.1)"
@@ -105,7 +105,7 @@ body:
       options:
         - label: I searched existing issues and didn't find a duplicate.
           required: true
-        - label: I'm running **this fork** (`frankea/Whisky`, confirmed via **Whisky → About Whisky**, version 3.0 or later), not the archived original that the default `brew install --cask whisky` installs.
+        - label: I'm running **Shard** (confirmed via **Shard → About Shard**).
           required: true
         - label: I confirmed this is **not** a game-specific compatibility issue (use the other template if it is).
           required: true

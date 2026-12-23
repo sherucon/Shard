@@ -43,7 +43,7 @@ struct GameConfigBannerView: View {
     private var bannerContent: some View {
         HStack(spacing: 8) {
             Image(systemName: "gamecontroller.fill")
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color("AccentColor"))
 
             Text("gameConfig.banner.available \(matchResult.entry.title)")
                 .font(.callout)
@@ -85,7 +85,7 @@ struct GameConfigBannerView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color.accentColor.opacity(0.08))
+        .background(Color("AccentColor").opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .padding(.horizontal)
     }

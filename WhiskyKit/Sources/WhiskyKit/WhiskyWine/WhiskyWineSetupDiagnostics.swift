@@ -34,7 +34,7 @@ public struct WhiskyWineSetupDiagnostics: Codable, Sendable {
     private static let reportSectionOverhead = 20
 
     private static let eventTimestampFormatter = Date.ISO8601FormatStyle()
-    private static let issueURL = "https://github.com/frankea/Whisky/issues"
+    private static let issueURL = "https://github.com/sherucon/Shard/issues"
 
     public struct InstallAttempt: Codable, Sendable {
         public let startedAt: Date
@@ -145,7 +145,7 @@ public struct WhiskyWineSetupDiagnostics: Codable, Sendable {
     }
 
     private func appendHeaderLines(into lines: inout [String], stage: String, error: String?) {
-        lines.append("WhiskyWine Setup Diagnostics (\(Self.issueURL))")
+        lines.append("ShardWine Setup Diagnostics (\(Self.issueURL))")
         lines.append("Session: \(sessionID.uuidString)")
         lines.append("Stage: \(stage)")
         lines.append("Generated: \(Date().formatted(Self.eventTimestampFormatter))")
@@ -164,7 +164,7 @@ public struct WhiskyWineSetupDiagnostics: Codable, Sendable {
     static func versionSectionLines(for info: WhiskyWineVersion?) -> [String] {
         var lines = ["[VERSION]"]
         if let version = info?.version.description {
-            lines.append("WhiskyWine: \(version)")
+            lines.append("ShardWine: \(version)")
         }
         if let dxvk = info?.dxvkVersion {
             lines.append("DXVK: \(dxvk)")

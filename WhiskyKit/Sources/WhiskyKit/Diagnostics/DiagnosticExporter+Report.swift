@@ -30,10 +30,10 @@ extension DiagnosticExporter {
             .appending(path: "Library/Logs/DiagnosticReports", directoryHint: .isDirectory)
     }
 
-    /// The file name an export is saved under: `Whisky-Diagnostics-<bottle>-<program>-<date>.zip`.
+    /// The file name an export is saved under: `Shard-Diagnostics-<bottle>-<program>-<date>.zip`.
     ///
     /// A name the options redact is left out, and with neither name the
-    /// archive is `Whisky-Report-<date>.zip`.
+    /// archive is `Shard-Report-<date>.zip`.
     public static func suggestedArchiveName(
         bottleName: String?,
         programName: String?,
@@ -52,8 +52,8 @@ extension DiagnosticExporter {
             .filter { !hidden.contains($0) }
             .map(sanitizeName)
             .filter { !$0.isEmpty }
-        guard bottleName != nil || programName != nil else { return "Whisky-Report" }
-        return (["Whisky-Diagnostics"] + parts).joined(separator: "-")
+        guard bottleName != nil || programName != nil else { return "Shard-Report" }
+        return (["Shard-Diagnostics"] + parts).joined(separator: "-")
     }
 
     /// A caller-supplied file name reduced to one safe path component.
@@ -82,7 +82,7 @@ extension DiagnosticExporter {
         newestAppCrashReport(in: diagnosticReportsFolder)
     }
 
-    /// The newest `Whisky*.ips` crash report in `folder`, if it was written
+    /// The newest `Shard*.ips` crash report in `folder`, if it was written
     /// within `maxAge` of `now`.
     ///
     /// Only the app's own reports count: a Wine process's crash report names
@@ -93,7 +93,7 @@ extension DiagnosticExporter {
         maxAge: TimeInterval = appCrashReportMaxAge
     ) -> URL? {
         newestFile(in: folder) { url in
-            url.pathExtension.lowercased() == "ips" && url.lastPathComponent.hasPrefix("Whisky")
+            url.pathExtension.lowercased() == "ips" && url.lastPathComponent.hasPrefix("Shard")
         }
         .flatMap { $0.date >= now.addingTimeInterval(-maxAge) ? $0.url : nil }
     }

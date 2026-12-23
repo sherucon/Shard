@@ -67,7 +67,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/314"
       }
@@ -131,7 +131,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1123"
       }
@@ -165,7 +165,7 @@
           "id": "dxvk-(avoids-haziness)",
           "label": "Recommended backend",
           "isDefault": true,
-          "whenToUse": "Default configuration; Whisky picks the backend for the installed runtime",
+          "whenToUse": "Default configuration; Shard picks the backend for the installed runtime",
           "rationale": [
             "DirectX 12 only (PCGamingWiki); DXVK has no Direct3D 12 path and its preset turns d3d12 off, so the game uses the recommended backend (D3DMetal with the GPTK payload)",
             "An earlier note reported haziness on D3DMetal (\"FNA-based renderer hits a documented haziness bug on D3DMetal\"); PCGamingWiki lists no FNA engine and that report is unverified, and DXVK cannot run the game either way"
@@ -194,7 +194,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/982"
       }
@@ -263,7 +263,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1108"
       }
@@ -333,7 +333,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/769"
       }
@@ -417,7 +417,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-08T00:00:00Z",
         "referenceURL": null
       }
@@ -498,7 +498,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2025-11-10T00:00:00Z",
         "referenceURL": null
       }
@@ -560,13 +560,13 @@
         }
       ],
       "notes": [
-        "Untested on Whisky's runtime: the launch arguments come from a report on a different Wine build"
+        "Untested on Shard's runtime: the launch arguments come from a report on a different Wine build"
       ],
       "knownIssues": [
         {
-          "description": "Play inside Steam starts the game without Whisky's launch arguments",
+          "description": "Play inside Steam starts the game without Shard's launch arguments",
           "severity": "major",
-          "workaround": "Start BeamNG.drive from Whisky's Library, or add -nogfxgpudriven -nogfxgpuupload -nogfxbindless -nogfxbindlesscbv -nogfxindirectconstants to its launch options in Steam"
+          "workaround": "Start BeamNG.drive from Shard's Library, or add -nogfxgpudriven -nogfxgpuupload -nogfxbindless -nogfxbindlesscbv -nogfxindirectconstants to its launch options in Steam"
         }
       ],
       "provenance": {
@@ -636,7 +636,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1137"
       }
@@ -706,7 +706,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-15T00:00:00Z",
         "referenceURL": null
       }
@@ -780,7 +780,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1268"
       }
@@ -845,7 +845,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/829"
       }
@@ -928,7 +928,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-06T00:00:00Z",
         "referenceURL": null
       }
@@ -998,7 +998,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-15T00:00:00Z",
         "referenceURL": null
       }
@@ -1070,7 +1070,7 @@
           "whenToUse": "Use if the default variant's forced D3DMetal settings cause glitches or crashes",
           "rationale": [
             "Cyberpunk 2077 is DirectX 12 only (PCGamingWiki); DXVK has no Direct3D 12 path and its preset turns d3d12 off, so a DXVK fallback cannot start the game",
-            "Leaves the backend to Whisky's recommendation for the installed runtime and drops the default variant's DXR override"
+            "Leaves the backend to Shard's recommendation for the installed runtime and drops the default variant's DXR override"
           ],
           "settings": {
             "graphicsBackend": "recommended",
@@ -1114,7 +1114,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-10T00:00:00Z",
         "referenceURL": null
       }
@@ -1185,7 +1185,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1312"
       }
@@ -1263,7 +1263,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-14T00:00:00Z",
         "referenceURL": null
       }
@@ -1339,7 +1339,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-18T00:00:00Z",
         "referenceURL": null
       }
@@ -1415,7 +1415,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2025-11-20T00:00:00Z",
         "referenceURL": null
       }
@@ -1494,12 +1494,12 @@
         {
           "description": "BattlEye anti-cheat prevents online play",
           "severity": "major",
-          "workaround": "No workaround; this game is functionally offline-only on Whisky"
+          "workaround": "No workaround; this game is functionally offline-only on Shard"
         }
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/813"
       }
@@ -1570,7 +1570,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-20T00:00:00Z",
         "referenceURL": null
       }
@@ -1648,7 +1648,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-12T00:00:00Z",
         "referenceURL": null
       }
@@ -1733,7 +1733,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-15T00:00:00Z",
         "referenceURL": null
       }
@@ -1801,7 +1801,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/890"
       }
@@ -1871,7 +1871,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1157"
       }
@@ -1933,7 +1933,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1281"
       }
@@ -2001,7 +2001,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2025-10-01T00:00:00Z",
         "referenceURL": null
       }
@@ -2067,7 +2067,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1350"
       }
@@ -2145,7 +2145,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-05T00:00:00Z",
         "referenceURL": null
       }
@@ -2215,7 +2215,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/805"
       }
@@ -2293,7 +2293,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-22T00:00:00Z",
         "referenceURL": null
       }
@@ -2359,7 +2359,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1180"
       }
@@ -2435,7 +2435,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-04T00:00:00Z",
         "referenceURL": null
       }
@@ -2513,7 +2513,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2025-09-15T00:00:00Z",
         "referenceURL": null
       }
@@ -2583,7 +2583,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-18T00:00:00Z",
         "referenceURL": null
       }
@@ -2618,7 +2618,7 @@
           "id": "dxvk-(decima-engine)",
           "label": "Recommended (Decima engine)",
           "isDefault": true,
-          "whenToUse": "Default configuration; Whisky picks the backend for the installed runtime",
+          "whenToUse": "Default configuration; Shard picks the backend for the installed runtime",
           "rationale": [
             "DirectX 12 only (PCGamingWiki); DXVK has no Direct3D 12 path and its preset turns d3d12 off, so the game uses the recommended backend (D3DMetal with the GPTK payload)",
             "vcrun2022 + esync match the Horizon Zero Dawn recipe"
@@ -2649,7 +2649,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/880"
       }
@@ -2732,7 +2732,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-03T00:00:00Z",
         "referenceURL": null
       }
@@ -2798,7 +2798,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1026"
       }
@@ -2864,7 +2864,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/631"
       }
@@ -2929,7 +2929,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/694"
       }
@@ -3003,7 +3003,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1032"
       }
@@ -3039,7 +3039,7 @@
           "id": "dxvk-(re-engine)",
           "label": "Recommended (RE Engine)",
           "isDefault": true,
-          "whenToUse": "Default configuration; Whisky picks the backend for the installed runtime",
+          "whenToUse": "Default configuration; Shard picks the backend for the installed runtime",
           "rationale": [
             "RE Engine title; vcrun2022 supplies the runtime",
             "DirectX 12 only (PCGamingWiki); DXVK has no Direct3D 12 path and its preset turns d3d12 off, so the game uses the recommended backend (D3DMetal with the GPTK payload)"
@@ -3070,7 +3070,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1192"
       }
@@ -3137,7 +3137,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1320"
       }
@@ -3173,7 +3173,7 @@
           "isDefault": true,
           "whenToUse": "Community-tested configuration",
           "rationale": [
-            "2013-era DirectX 9 fighter (PCGamingWiki); Whisky's DXVK covers Direct3D 10 and 11 only, so Direct3D 9 goes to the runtime's own d3d9",
+            "2013-era DirectX 9 fighter (PCGamingWiki); Shard's DXVK covers Direct3D 10 and 11 only, so Direct3D 9 goes to the runtime's own d3d9",
             "Requires legacy vcrun2013 + d3dcompiler",
             "Splash-then-exit is the classic device init failure pattern"
           ],
@@ -3204,7 +3204,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1190"
       }
@@ -3276,7 +3276,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/757"
       }
@@ -3352,7 +3352,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2025-11-15T00:00:00Z",
         "referenceURL": null
       }
@@ -3419,7 +3419,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1208"
       }
@@ -3488,7 +3488,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1037"
       }
@@ -3553,7 +3553,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/647"
       }
@@ -3620,7 +3620,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1025"
       }
@@ -3757,7 +3757,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1162"
       }
@@ -3826,7 +3826,7 @@
       "notes": [
         "The Rockstar Games Launcher is required but has persistent issues under Wine",
         "Even when the launcher works, the game often fails during DRM verification",
-        "This title may become playable with future Wine/Whisky updates"
+        "This title may become playable with future Wine/Shard updates"
       ],
       "knownIssues": [
         {
@@ -3842,7 +3842,7 @@
       ],
       "provenance": {
         "source": "whisky-knowledge",
-        "author": "Whisky Team",
+        "author": "Shard Team",
         "lastUpdated": "2025-12-01T00:00:00Z",
         "referenceURL": null
       }
@@ -3992,7 +3992,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-10T00:00:00Z",
         "referenceURL": null
       }
@@ -4058,7 +4058,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1160"
       }
@@ -4124,7 +4124,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1235"
       }
@@ -4298,7 +4298,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/748"
       }
@@ -4374,7 +4374,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-20T00:00:00Z",
         "referenceURL": null
       }
@@ -4449,7 +4449,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2025-08-20T00:00:00Z",
         "referenceURL": null
       }
@@ -4484,7 +4484,7 @@
           "id": "dxvk-(re-engine)",
           "label": "Recommended (RE Engine)",
           "isDefault": true,
-          "whenToUse": "Default configuration; Whisky picks the backend for the installed runtime",
+          "whenToUse": "Default configuration; Shard picks the backend for the installed runtime",
           "rationale": [
             "'Fatal d3d error(3)' has been reported as a D3DMetal crash for the RE Engine; DXVK cannot avoid it because it cannot run the game at all",
             "DirectX 12 only (PCGamingWiki); DXVK has no Direct3D 12 path and its preset turns d3d12 off, so the game uses the recommended backend (D3DMetal with the GPTK payload)",
@@ -4516,7 +4516,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/548"
       }
@@ -4582,7 +4582,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1236"
       }
@@ -4618,7 +4618,7 @@
           "isDefault": true,
           "whenToUse": "Community-tested configuration",
           "rationale": [
-            "DirectX 9 Bandai Namco JRPG with the silent-exit-on-launch pattern (PCGamingWiki); Whisky's DXVK covers Direct3D 10 and 11 only, so Direct3D 9 goes to the runtime's own d3d9",
+            "DirectX 9 Bandai Namco JRPG with the silent-exit-on-launch pattern (PCGamingWiki); Shard's DXVK covers Direct3D 10 and 11 only, so Direct3D 9 goes to the runtime's own d3d9",
             "vcrun2019 + d3dcompiler_47 unblock its device creation"
           ],
           "settings": {
@@ -4648,7 +4648,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/727"
       }
@@ -4717,7 +4717,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/891"
       }
@@ -4785,7 +4785,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/679"
       }
@@ -4855,7 +4855,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-20T00:00:00Z",
         "referenceURL": null
       }
@@ -4922,12 +4922,12 @@
         {
           "description": "Some post-process effects render black: the stage transition pixelation, the Retro Vision pill and the Mirror World in Downpour and Dross",
           "severity": "minor",
-          "workaround": "None known yet; tracked in frankea/Whisky#200"
+          "workaround": "None known yet; tracked upstream (issue 200)"
         }
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1258"
       }
@@ -5036,7 +5036,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1246"
       }
@@ -5069,7 +5069,7 @@
           "id": "dxvk-(ue5-fallback)",
           "label": "Recommended (UE5)",
           "isDefault": true,
-          "whenToUse": "Default configuration; Whisky picks the backend for the installed runtime",
+          "whenToUse": "Default configuration; Shard picks the backend for the installed runtime",
           "rationale": [
             "UE5 Nanite/Lumen has been reported to show missing or untextured models on D3DMetal",
             "DirectX 12 only (PCGamingWiki); DXVK has no Direct3D 12 path and its preset turns d3d12 off, so the game uses the recommended backend (D3DMetal with the GPTK payload)"
@@ -5100,7 +5100,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/594"
       }
@@ -5206,7 +5206,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2025-12-15T00:00:00Z",
         "referenceURL": null
       }
@@ -5289,7 +5289,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-12T00:00:00Z",
         "referenceURL": null
       }
@@ -5323,7 +5323,7 @@
           "isDefault": true,
           "whenToUse": "Recommended community-tested configuration",
           "rationale": [
-            "DirectX 9 RTS title (PCGamingWiki); Whisky's DXVK covers Direct3D 10 and 11 only, so Direct3D 9 goes to the runtime's own d3d9",
+            "DirectX 9 RTS title (PCGamingWiki); Shard's DXVK covers Direct3D 10 and 11 only, so Direct3D 9 goes to the runtime's own d3d9",
             "vcrun2022 + d3dcompiler_47 cover the shader-init dependencies"
           ],
           "settings": {
@@ -5353,7 +5353,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/980"
       }
@@ -5422,7 +5422,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/782"
       }
@@ -5506,7 +5506,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-08T00:00:00Z",
         "referenceURL": null
       }
@@ -5580,7 +5580,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/699"
       }
@@ -5647,7 +5647,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/845"
       }
@@ -5716,7 +5716,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/279"
       }
@@ -5782,7 +5782,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1124"
       }
@@ -5913,7 +5913,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/508"
       }
@@ -5983,7 +5983,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-01-22T00:00:00Z",
         "referenceURL": null
       }
@@ -6051,7 +6051,7 @@
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2025-10-01T00:00:00Z",
         "referenceURL": null
       }
@@ -6122,14 +6122,14 @@
       "notes": [],
       "knownIssues": [
         {
-          "description": "Play inside Steam starts the launcher without Whisky's launch arguments, so its page stays white",
+          "description": "Play inside Steam starts the launcher without Shard's launch arguments, so its page stays white",
           "severity": "major",
-          "workaround": "Start Warframe from Whisky's Library, or add --in-process-gpu to its launch options in Steam"
+          "workaround": "Start Warframe from Shard's Library, or add --in-process-gpu to its launch options in Steam"
         }
       ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-10-23T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/524"
       }
@@ -6210,7 +6210,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1125"
       }
@@ -6277,7 +6277,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1214"
       }
@@ -6339,7 +6339,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/484"
       }
@@ -6403,7 +6403,7 @@
       "knownIssues": [],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
+        "author": "Shard Community",
         "lastUpdated": "2026-04-30T00:00:00Z",
         "referenceURL": "https://github.com/whisky-app/whisky/issues/1119"
       }

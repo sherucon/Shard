@@ -41,7 +41,7 @@ public struct RecordedLaunch: Hashable, Sendable {
     /// Posted on the main actor right after a launch is recorded. The
     /// notification's `userInfo` carries the ``RecordedLaunch``; read it back
     /// with ``init(notification:)``.
-    public static let didRecordNotification = Notification.Name("com.franke.Whisky.launchRecorded")
+    public static let didRecordNotification = Notification.Name("com.shard.Shard.launchRecorded")
     static let userInfoKey = "recordedLaunch"
 
     public let bottleURL: URL

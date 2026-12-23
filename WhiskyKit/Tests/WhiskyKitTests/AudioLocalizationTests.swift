@@ -149,13 +149,13 @@ final class AudioLocalizationTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: dir) }
         let bottle = Bottle(bottleUrl: dir, inFlight: false, isAvailable: true)
 
-        let missing = dir.appending(path: "WhiskyAudioTest.exe")
+        let missing = dir.appending(path: "ShardAudioTest.exe")
         for url in [nil, missing] {
             let result = await WineAudioTestProbe(bottle: bottle, testExeURL: url).run()
             XCTAssertEqual(result.status, .skipped)
             assertCatalogKey(result.summary)
             XCTAssertEqual(StringCatalog.stem(result.summary), "audio.probe.wineTest.unavailable")
-            XCTAssertEqual(result.evidence, ["WhiskyAudioTest.exe not found in app bundle"])
+            XCTAssertEqual(result.evidence, ["ShardAudioTest.exe not found in app bundle"])
             XCTAssertTrue(result.findings.isEmpty)
         }
     }

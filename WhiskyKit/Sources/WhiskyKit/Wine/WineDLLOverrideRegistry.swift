@@ -45,7 +45,7 @@ public extension Wine {
     }
 
     internal static let dllOverrideLogger = Logger(
-        subsystem: "com.isaacmarovitz.WhiskyKit", category: "dll-overrides"
+        subsystem: Bundle.whiskyBundleIdentifier, category: "dll-overrides"
     )
 
     /// Writes each scope's `WINEDLLOVERRIDES`-syntax overrides into a bottle's
@@ -140,7 +140,7 @@ public extension Wine {
     @MainActor
     private static func importDLLOverrideDocument(_ document: String, bottle: Bottle) async throws {
         let url = FileManager.default.temporaryDirectory
-            .appending(path: "whisky-dll-overrides-\(UUID().uuidString).reg")
+            .appending(path: "shard-dll-overrides-\(UUID().uuidString).reg")
         // Wine detects a Unicode .reg by its BOM alone, and `.utf16LittleEndian`
         // writes none: the file parses as ANSI, matches no header, and imports
         // nothing while exiting 0. Written explicitly rather than via `.utf16`,

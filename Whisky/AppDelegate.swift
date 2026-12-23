@@ -73,7 +73,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Starts this run's session record, unless another copy of Whisky is
+    /// Starts this run's session record, unless another copy of Shard is
     /// running and owns the stored one: that copy is alive, not crashed, so its
     /// bottles are not this run's to stop and its record is not this run's to replace.
     private func startSessionRecord() {
@@ -81,7 +81,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if let otherPID = sessionStore.storedRecord()?.processID, otherPID != ownPID,
            let other = NSRunningApplication(processIdentifier: otherPID),
            other.bundleIdentifier == Bundle.main.bundleIdentifier, !other.isTerminated {
-            logger.info("Another copy of Whisky is running; leaving its session record alone")
+            logger.info("Another copy of Shard is running; leaving its session record alone")
             return
         }
         previousSession = sessionStore.begin(processID: ownPID)
@@ -94,7 +94,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// The "Terminate Wine processes when Whisky closes" setting.
+    /// The "Terminate Wine processes when Shard closes" setting.
     ///
     /// Read as an optional: the Settings toggle is an `@AppStorage` that
     /// defaults to on without ever writing the key, and `bool(forKey:)`
@@ -131,7 +131,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        // When the user opts into the menu-bar extra, keep Whisky running after
+        // When the user opts into the menu-bar extra, keep Shard running after
         // the window closes so it stays reachable from the menu bar (and Wine
         // processes keep running). Otherwise quit on last window close, as usual.
         !UserDefaults.standard.bool(forKey: "showMenuBarExtra")
@@ -150,7 +150,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Right-clicking Whisky in the Dock lists the pinned games, launchable
+    /// Right-clicking Shard in the Dock lists the pinned games, launchable
     /// without the main window.
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let entries = QuickLaunch.availablePins()
@@ -185,7 +185,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Bundle.main.resourceURL?.deletingLastPathComponent().deletingLastPathComponent()
     }
 
-    private static let expectedUrl = URL(fileURLWithPath: "/Applications/Whisky.app")
+    private static let expectedUrl = URL(fileURLWithPath: "/Applications/Shard.app")
 
     private static var insideAppsFolder: Bool {
         if let url = appUrl {
@@ -239,7 +239,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             await Wine.terminateBottle(bottle)
             ProcessRegistry.shared.clearRegistry(for: bottle.url)
             stoppedCount += 1
-            logger.info("Stopped bottle '\(bottle.settings.name)' left running by Whisky's last run")
+            logger.info("Stopped bottle '\(bottle.settings.name)' left running by Shard's last run")
         }
 
         if stoppedCount > 0 {

@@ -94,7 +94,7 @@ final class ProblemReportTests: XCTestCase {
         XCTAssertEqual(report.draft.title, "Whisky froze")
         XCTAssertNil(report.draft.settings)
         XCTAssertEqual(report.draft.engineVersion, "4.8.10-beta.1")
-        XCTAssertEqual(report.draft.marker, "<!-- whisky-report v1 engine=4.8.10-beta.1 pattern=none -->")
+        XCTAssertEqual(report.draft.marker, "<!-- shard-report v1 engine=4.8.10-beta.1 pattern=none -->")
         XCTAssertTrue(report.draft.systemInfo.contains("- **Chip:** Apple M3 Pro"))
         XCTAssertTrue(report.fullText.contains("### Steps to reproduce\n\nOpen Settings"))
         XCTAssertFalse(report.fullText.contains("### Wine log"))
@@ -151,7 +151,7 @@ final class ProblemReportTests: XCTestCase {
         let report = ProblemReport(
             request: ProblemReportRequest(whatHappened: "It froze", includeNames: false),
             system: system,
-            logTail: "Whisky Version: 3.10.4\nBottle Name: QA Locale UI\nBottle URL: /tmp/x\nQA Locale UI started"
+            logTail: "Shard Version: 0.1.0\nBottle Name: QA Locale UI\nBottle URL: /tmp/x\nQA Locale UI started"
         )
         XCTAssertFalse(report.fullText.contains("QA Locale UI"), report.fullText)
         XCTAssertFalse(report.link.previewText.contains("QA Locale UI"))
@@ -206,7 +206,7 @@ final class ProblemReportTests: XCTestCase {
             request: ProblemReportRequest(whatHappened: "It froze", includeNames: false),
             system: system,
             logTail: "late line from Long Bottle Name run",
-            logHeader: "Whisky Version: 3.10.4\nBottle Name: Long Bottle Name\n"
+            logHeader: "Shard Version: 0.1.0\nBottle Name: Long Bottle Name\n"
         )
         XCTAssertEqual(report.redactedNames, ["Long Bottle Name"])
         XCTAssertFalse(report.fullText.contains("Long Bottle Name"))

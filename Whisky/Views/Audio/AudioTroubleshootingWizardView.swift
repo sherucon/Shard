@@ -349,7 +349,7 @@ struct AudioWizardPresentation: Identifiable {
             WineRegistryAudioProbe(bottle: bottle),
             WineAudioTestProbe(
                 bottle: bottle,
-                testExeURL: Bundle.main.url(forResource: "WhiskyAudioTest", withExtension: "exe")
+                testExeURL: Bundle.main.url(forResource: "ShardAudioTest", withExtension: "exe")
             )
         ]
         return AudioWizardPresentation(engine: AudioTroubleshootingEngine(probes: probes))

@@ -203,7 +203,7 @@ struct WineStrippedCopyTests {
 
         #expect(first != second)
         #expect(first.deletingLastPathComponent() == destination.deletingLastPathComponent())
-        #expect(first.lastPathComponent.hasPrefix("dxgi.dll.whisky-tmp-"))
+        #expect(first.lastPathComponent.hasPrefix("dxgi.dll.shard-tmp-"))
     }
 
     @Test("A failed copy leaves the destination and no temp behind")

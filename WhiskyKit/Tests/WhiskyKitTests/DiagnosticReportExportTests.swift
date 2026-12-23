@@ -66,7 +66,7 @@ final class DiagnosticReportExportTests: XCTestCase {
         let markdown = DiagnosticExporter.generateReportMarkdown(
             diagnosis: nil, bottle: nil, program: nil, options: ExportOptions()
         )
-        XCTAssertTrue(markdown.contains("## Whisky Diagnostic Report"))
+        XCTAssertTrue(markdown.contains("## Shard Diagnostic Report"))
         XCTAssertTrue(markdown.contains("### System Info"))
         XCTAssertTrue(markdown.contains("- **Memory:**"))
         XCTAssertFalse(markdown.contains("### Diagnosis Summary"))
@@ -159,20 +159,20 @@ final class DiagnosticReportExportTests: XCTestCase {
             DiagnosticExporter.suggestedArchiveName(
                 bottleName: "My Bottle", programName: "Game.exe", options: ExportOptions(), date: date
             ),
-            "Whisky-Diagnostics-My-Bottle-Game-exe-\(stamp).zip"
+            "Shard-Diagnostics-My-Bottle-Game-exe-\(stamp).zip"
         )
         XCTAssertEqual(
             DiagnosticExporter.suggestedArchiveName(
                 bottleName: "My Bottle", programName: "Game.exe",
                 options: ExportOptions(redactedNames: ["My Bottle", "Game.exe"]), date: date
             ),
-            "Whisky-Diagnostics-\(stamp).zip"
+            "Shard-Diagnostics-\(stamp).zip"
         )
         XCTAssertEqual(
             DiagnosticExporter.suggestedArchiveName(
                 bottleName: nil, programName: nil, options: ExportOptions(), date: date
             ),
-            "Whisky-Report-\(stamp).zip"
+            "Shard-Report-\(stamp).zip"
         )
     }
 
@@ -185,10 +185,10 @@ final class DiagnosticReportExportTests: XCTestCase {
     // MARK: - Finding files
 
     func testNewestRecentWhiskyCrashReportIsPicked() throws {
-        _ = try touch("Whisky-2026-11-20.ips", age: 2 * 86_400)
-        let newest = try touch("Whisky-2026-11-29.ips", age: 3_600)
+        _ = try touch("Shard-2026-11-20.ips", age: 2 * 86_400)
+        let newest = try touch("Shard-2026-11-29.ips", age: 3_600)
         _ = try touch("wine64-preloader-2026-11-30.ips", age: 60)
-        _ = try touch("Whisky-notes.txt", age: 10)
+        _ = try touch("Shard-notes.txt", age: 10)
 
         XCTAssertEqual(
             DiagnosticExporter.newestAppCrashReport(in: root)?.lastPathComponent,
@@ -197,7 +197,7 @@ final class DiagnosticReportExportTests: XCTestCase {
     }
 
     func testCrashReportOlderThanAWeekIsIgnored() throws {
-        _ = try touch("Whisky-old.ips", age: 8 * 86_400)
+        _ = try touch("Shard-old.ips", age: 8 * 86_400)
         XCTAssertNil(DiagnosticExporter.newestAppCrashReport(in: root))
         XCTAssertNil(DiagnosticExporter.newestAppCrashReport(in: root.appending(path: "missing")))
     }
@@ -280,7 +280,7 @@ extension DiagnosticReportExportTests {
         let other = URL(fileURLWithPath: "/tmp/Bottles/Other")
         func log(_ name: String, bottle: URL, age: TimeInterval) throws -> URL {
             let url = root.appending(path: name)
-            try "Whisky Version: 3.10.4\nBottle Name: x\nBottle URL: \(bottle.path)\n\nbody".write(
+            try "Shard Version: 0.1.0\nBottle Name: x\nBottle URL: \(bottle.path)\n\nbody".write(
                 to: url, atomically: true, encoding: .utf8
             )
             try FileManager.default.setAttributes(

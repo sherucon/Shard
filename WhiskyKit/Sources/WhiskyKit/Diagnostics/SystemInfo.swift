@@ -176,7 +176,7 @@ public struct SystemInfo: Equatable, Sendable {
     /// left out rather than printed as blanks.
     public var fields: [(label: String, value: String)] {
         var fields: [(String, String)] = [
-            ("Whisky", appVersionDescription),
+            ("Shard", appVersionDescription),
             ("Engine", engineDescription)
         ]
         if let dxvkVersion {
@@ -208,13 +208,13 @@ public struct SystemInfo: Equatable, Sendable {
     /// The fields as a JSON-ready dictionary with camel-case keys.
     public var dictionary: [String: String] {
         var info: [String: String] = [
-            "whiskyVersion": appVersion,
-            "whiskyBuild": appBuild,
+            "shardVersion": appVersion,
+            "shardBuild": appBuild,
             "macOS": macOSVersion,
             "architecture": isAppleSilicon ? "arm64" : "x86_64",
             "memoryGB": "\(memoryGB)"
         ]
-        info["whiskyWineVersion"] = engineVersion
+        info["shardWineVersion"] = engineVersion
         info["engineIsBeta"] = engineVersion == nil ? nil : "\(engineIsBeta)"
         info["dxvkVersion"] = dxvkVersion
         info["dxmtVersion"] = dxmtVersion

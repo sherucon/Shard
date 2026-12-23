@@ -234,7 +234,7 @@ final class WineLogCapRegistry: @unchecked Sendable {
 
 extension Wine {
     /// What the line after ``logTruncationMarker`` starts with, before the log's truncation count.
-    static let logTruncationCountPrefix = "[Whisky] Truncation count: "
+    static let logTruncationCountPrefix = "[Shard] Truncation count: "
 
     /// The line written after ``logTruncationMarker`` by a log's `count`th truncation.
     ///

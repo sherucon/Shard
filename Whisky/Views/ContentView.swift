@@ -28,6 +28,8 @@ struct ContentView: View {
 
     @State var selected: URL?
     @State var showBottleCreation: Bool = false
+    @State var showRepackImport: Bool = false
+    @State var initialRepackFolder: URL?
     @State var bottlesLoaded: Bool = false
     @State var showBottleSelection: Bool = false
     @State var newlyCreatedBottleURL: URL?
@@ -110,9 +112,20 @@ struct ContentView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
+                    showRepackImport.toggle()
+                } label: {
+                    Image(systemName: "shippingbox")
+                        .foregroundStyle(Color("AccentColor"))
+                        .help("Add FitGirl Repack")
+                }
+                .accessibilityIdentifier("toolbar.addRepack")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
                     showBottleCreation.toggle()
                 } label: {
                     Image(systemName: "plus")
+                        .foregroundStyle(Color("AccentColor"))
                         .help("button.createBottle")
                 }
                 .accessibilityIdentifier("toolbar.createBottle")
@@ -131,6 +144,7 @@ struct ContentView: View {
                     }
                 } label: {
                     Image(systemName: "arrow.triangle.2.circlepath")
+                        .foregroundStyle(Color("AccentColor"))
                         .help("button.refresh")
                         .rotationEffect(refreshAnimation)
                 }
@@ -138,6 +152,18 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showBottleCreation) {
             BottleCreationView(newlyCreatedBottleURL: $newlyCreatedBottleURL)
+        }
+        .sheet(isPresented: $showRepackImport) {
+            RepackImportView(initialFolder: initialRepackFolder, onOpenBottle: { url in
+                bottleVM.loadBottles()
+                selected = url
+                triggerRefresh.toggle()
+                withAnimation(.default) {
+                    refreshAnimation = .degrees(360)
+                } completion: {
+                    refreshAnimation = .degrees(0)
+                }
+            })
         }
         .sheet(isPresented: $showSetup) {
             SetupView(showSetup: $showSetup, firstTime: false, updatingRuntime: $updatingRuntime)
@@ -198,6 +224,10 @@ struct ContentView: View {
         .task {
             bottleVM.loadBottles()
             bottlesLoaded = true
+            if let path = ProcessInfo.processInfo.environment["SHARD_OPEN_REPACK"], !path.isEmpty {
+                initialRepackFolder = URL(fileURLWithPath: path)
+                showRepackImport = true
+            }
 
             // Surface a registry that couldn't be read and was moved aside at
             // startup, so the reset bottle list doesn't pass silently (#61).

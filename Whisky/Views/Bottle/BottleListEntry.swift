@@ -48,9 +48,9 @@ struct BottleListEntry: View {
                         .font(.caption2)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(.blue.opacity(0.15))
+                        .background(Color("AccentColor").opacity(0.15))
                         .clipShape(Capsule())
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(Color("AccentColor"))
                 } else if hasOrphanProcesses {
                     // A button, not a decoration: this is the strongest signal
                     // in the sidebar and it used to be a tooltip with nothing

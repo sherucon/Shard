@@ -35,6 +35,8 @@ enum BottleCreationError: LocalizedError, Equatable {
     /// localized, user-facing message (built at the throw site) since the alert
     /// displays `errorDescription` verbatim.
     case locationUnsuitable(message: String)
+    /// Shard asked for an explicit bottle directory that already exists.
+    case destinationExists(path: String)
 
     var errorDescription: String? {
         switch self {
@@ -50,6 +52,8 @@ enum BottleCreationError: LocalizedError, Equatable {
             String(localized: "bottle.creation.error.runtimeMissing")
         case let .locationUnsuitable(message):
             message
+        case let .destinationExists(path):
+            "A folder already exists at \(path). Choose another destination."
         }
     }
 }
@@ -74,7 +78,7 @@ func bottleLocationRefusal(_ result: BottleLocationValidation.ValidationResult) 
 }
 
 private let bottleVMLogger = Logger(
-    subsystem: Bundle.main.bundleIdentifier ?? "com.franke.Whisky",
+    subsystem: Bundle.main.bundleIdentifier ?? "com.shard.Shard",
     category: "BottleVM"
 )
 
@@ -154,6 +158,59 @@ final class BottleVM: ObservableObject {
             await self.createBottleTask(request: request)
         }
         return newBottleDir
+    }
+
+    /// Creates a bottle at an explicit directory and waits until the Wine
+    /// prefix is initialized. Used by Shard's repack importer, which needs the
+    /// finished bottle before extracting into `drive_c/Games`.
+    @discardableResult
+    func createBottleAt(
+        bottleName: String,
+        winVersion: WinVersion = .win10,
+        parentURL: URL,
+        bottleDir: URL
+    ) async throws -> Bottle {
+        guard WhiskyWineInstaller.isWhiskyWineInstalled() else {
+            throw BottleCreationError.runtimeMissing
+        }
+        if let refusal = bottleLocationRefusal(BottleLocationValidation.validate(at: parentURL)) {
+            throw BottleCreationError.locationUnsuitable(message: refusal)
+        }
+        let fileManager = FileManager.default
+        if fileManager.fileExists(atPath: bottleDir.path(percentEncoded: false)) {
+            throw BottleCreationError.destinationExists(path: bottleDir.path(percentEncoded: false))
+        }
+        try createBottleDirectory(at: bottleDir)
+        try? HandledShortcuts.startRecord(in: bottleDir)
+
+        let createdBottle = Bottle(bottleUrl: bottleDir, inFlight: true)
+        bottles.append(createdBottle)
+        let request = BottleCreationRequest(
+            bottleName: bottleName,
+            winVersion: winVersion,
+            bottleURL: parentURL,
+            newBottleDir: bottleDir
+        )
+        do {
+            createdBottle.settings.windowsVersion = winVersion
+            createdBottle.settings.name = bottleName
+            try await Wine.changeWinVersion(bottle: createdBottle, win: winVersion)
+            let wineVer = try await Wine.wineVersion()
+            createdBottle.settings.wineVersion = SemanticVersion(wineVer) ?? SemanticVersion(0, 0, 0)
+            BottleFontBootstrap.copySystemFonts(toPrefix: createdBottle.url)
+            createdBottle.saveBottleSettings()
+            try persistBottleCreation(request: request)
+            loadBottles()
+            createdBottle.isAvailable = true
+            createdBottle.inFlight = false
+            return bottles.first(where: { $0.url == bottleDir }) ?? createdBottle
+        } catch {
+            if let index = bottles.firstIndex(of: createdBottle) {
+                bottles.remove(at: index)
+            }
+            try? fileManager.removeItem(at: bottleDir)
+            throw error
+        }
     }
 
     private struct BottleCreationRequest {
@@ -335,7 +392,7 @@ final class BottleVM: ObservableObject {
         var lines: [String] = []
         lines.reserveCapacity(32)
 
-        lines.append("Whisky Bottle Creation Diagnostics (Issue #61)")
+        lines.append("Shard Bottle Creation Diagnostics")
         lines.append("Timestamp: \(Date().formatted())")
         lines.append("")
         appendBottleCreationInputLines(into: &lines, context: context)
@@ -364,11 +421,11 @@ final class BottleVM: ObservableObject {
     ) {
         lines.append("[SYSTEM]")
         lines.append("macOS Version: \(MacOSVersion.current.description)")
-        lines.append("Whisky Version: \(whiskyVersionString)")
+        lines.append("Shard Version: \(whiskyVersionString)")
         let whiskyWineInstalled = WhiskyWineInstaller.isWhiskyWineInstalled() ? "yes" : "no"
-        lines.append("WhiskyWine Installed: \(whiskyWineInstalled)")
+        lines.append("ShardWine Installed: \(whiskyWineInstalled)")
         if let whiskyWineVersion = WhiskyWineInstaller.whiskyWineVersion() {
-            lines.append("WhiskyWine Version: \(whiskyWineVersion)")
+            lines.append("ShardWine Version: \(whiskyWineVersion)")
         }
         lines.append("")
     }

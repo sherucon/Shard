@@ -109,7 +109,8 @@ struct DiscordPresenceTests {
         #expect(json.contains(#""start":1700000000"#))
         #expect(json.contains(#""pid":"#))
         // Discord reads snake_case; a camelCase key is silently ignored.
-        #expect(json.contains(#""large_image":"whisky""#))
+        #expect(json.contains(#""large_image":"shard""#))
+        #expect(json.contains(#""large_text":"Shard""#))
     }
 
     @Test("Clearing sends an explicit null activity, not an absent one")
@@ -127,7 +128,7 @@ struct DiscordPresenceTests {
 
     @Test("The environment wins, then the bundled id, then the constant")
     func clientIDPrecedence() {
-        let environment = ["WHISKY_DISCORD_CLIENT_ID": "from-env"]
+        let environment = ["SHARD_DISCORD_CLIENT_ID": "from-env"]
 
         #expect(DiscordPresence.resolveClientID(
             environment: environment, bundled: "from-bundle", fallback: "from-constant"
@@ -144,7 +145,7 @@ struct DiscordPresenceTests {
     func clientIDIgnoresBlanks() {
         // The bundled id arrives from a file, so it carries a trailing newline.
         #expect(DiscordPresence.resolveClientID(
-            environment: ["WHISKY_DISCORD_CLIENT_ID": ""], bundled: "  1234\n", fallback: ""
+            environment: ["SHARD_DISCORD_CLIENT_ID": ""], bundled: "  1234\n", fallback: ""
         ) == "1234")
         #expect(DiscordPresence.resolveClientID(
             environment: [:], bundled: "\n", fallback: ""
@@ -288,7 +289,7 @@ struct DiscordBridgeTests {
         let url = try #require(DiscordBridge.executableURL)
         let size = try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int
 
-        #expect(url.lastPathComponent == "WhiskyDiscordBridge.exe")
+        #expect(url.lastPathComponent == "ShardDiscordBridge.exe")
         #expect((size ?? 0) > 0)
     }
 

@@ -87,7 +87,7 @@ final class RockstarD3DDiagnosticsTests {
         #expect(lines.contains("  - \(steam)/bin/cef/cef.win64/d3d11.dll: changed ("))
         #expect(lines.contains("  - \(steam)/bin/cef/cef.win7x64/d3d11.dll: missing"))
         #expect(lines.contains("  - \(steam)/d3d11.dll: DXVK payload (unrecorded)"))
-        #expect(lines.contains("  - \(steam)/d3d10core.dll: Whisky's copy"))
+        #expect(lines.contains("  - \(steam)/d3d10core.dll: Shard's copy"))
         #expect(!lines.contains("created folder"))
     }
 

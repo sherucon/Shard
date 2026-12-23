@@ -48,7 +48,7 @@ public enum StabilityDiagnostics {
     ) async -> String {
         var report = """
         ═══════════════════════════════════════════════════════
-        Whisky Stability Diagnostics Report
+        Shard Stability Diagnostics Report
         Generated: \(config.now().formatted())
         ═══════════════════════════════════════════════════════
 
@@ -93,13 +93,13 @@ public enum StabilityDiagnostics {
         }
 
         if !system.appVersion.isEmpty {
-            info += "Whisky Version: \(system.appVersionDescription)\n"
+            info += "Shard Version: \(system.appVersionDescription)\n"
         }
 
         if system.engineVersion != nil {
-            info += "WhiskyWine Version: \(system.engineDescription)\n"
+            info += "ShardWine Version: \(system.engineDescription)\n"
         } else {
-            info += "WhiskyWine Version: Not installed / unknown\n"
+            info += "ShardWine Version: Not installed / unknown\n"
         }
         if let dxvk = system.dxvkVersion {
             info += "DXVK Version: \(dxvk)\n"

@@ -67,6 +67,7 @@ struct LibraryView: View {
         }
         .navigationTitle("library.title")
         .searchable(text: $search, prompt: Text("library.search"))
+        .tint(Color("AccentColor"))
         .toolbar { sortMenu }
         .toast($model.toast)
         .task(id: reloadTrigger) {
@@ -101,7 +102,11 @@ struct LibraryView: View {
                 }
                 .pickerStyle(.inline)
             } label: {
-                Label("library.sort", systemImage: "arrow.up.arrow.down")
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .foregroundStyle(Color("AccentColor"))
+                    Text("library.sort")
+                }
             }
             .accessibilityIdentifier("library.sort")
         }

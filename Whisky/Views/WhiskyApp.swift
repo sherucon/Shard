@@ -18,33 +18,28 @@
 //
 
 import os.log
-import Sparkle
 import SwiftUI
 import WhiskyKit
 
-private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.franke.Whisky", category: "WhiskyApp")
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.shard.Shard", category: "ShardApp")
 
 @main
 // swiftlint:disable:next type_body_length
 struct WhiskyApp: App {
-    /// True when launched by the UI test harness (the `-WhiskyUITestMode` launch
+    /// True when launched by the UI test harness (the `-ShardUITestMode` launch
     /// argument set in `WhiskyUITests`). UI tests run without a Wine runtime
     /// installed, which would otherwise auto-present the first-launch setup sheet
     /// over the main window and race every toolbar interaction; this lets that
     /// auto-presentation (and the update check) be skipped in tests.
-    static let isUITesting = ProcessInfo.processInfo.arguments.contains("-WhiskyUITestMode")
+    static let isUITesting = ProcessInfo.processInfo.arguments.contains("-ShardUITestMode")
 
     /// Scene id for the main window, used to reopen it from the menu-bar extra.
     static let mainWindowID = "main"
 
-    /// Opt-in: show a menu-bar extra and keep Whisky running after the main
+    /// Opt-in: show a menu-bar extra and keep Shard running after the main
     /// window closes (see `AppDelegate.applicationShouldTerminateAfterLastWindowClosed`).
     @AppStorage("showMenuBarExtra") private var showMenuBarExtra = false
-    /// Set once the original-Whisky import has been offered automatically, so
-    /// it is never offered again (it stays available from the File menu).
-    @AppStorage("hasOfferedLegacyMigration") private var hasOfferedLegacyMigration = false
     @State var showSetup: Bool = false
-    @State private var showMigrate: Bool = false
     @State private var showDiagnosticsSheet: Bool = false
     @State private var showTroubleshootingPicker: Bool = false
     /// The wizard sheet's target. Item-based: a flag-presented sheet whose
@@ -62,14 +57,8 @@ struct WhiskyApp: App {
     @State private var audioAlertTracker = AudioAlertTracker()
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @Environment(\.openURL) var openURL
-    private let updaterController: SPUStandardUpdaterController
 
     init() {
-        updaterController = SPUStandardUpdaterController(
-            startingUpdater: true,
-            updaterDelegate: nil,
-            userDriverDelegate: SparkleUpdaterDelegate.shared
-        )
         Telemetry.startIfConsented()
     }
 
@@ -104,32 +93,13 @@ struct WhiskyApp: App {
         }
     }
 
-    /// Offers the original-Whisky import once, when the archived app left
-    /// bottles this fork hasn't registered yet. Most people installing the fork
-    /// are coming from the original app, and the import is otherwise only
-    /// reachable from the File menu, so a first launch would create a fresh
-    /// bottle without ever mentioning the old ones.
-    ///
-    /// Called when the main window appears and when setup closes, so the sheet
-    /// never competes with the first-launch setup sheet for presentation.
-    private func offerLegacyMigrationIfNeeded() {
-        guard !Self.isUITesting, !hasOfferedLegacyMigration, !showSetup, !showMigrate,
-              LegacyBottleImport.legacyContainerExists()
-        else { return }
-        let importable = LegacyBottleImport.importableBottleURLs(
-            existingPaths: BottleVM.shared.bottlesList.paths
-        )
-        guard !importable.isEmpty else { return }
-        hasOfferedLegacyMigration = true
-        showMigrate = true
-    }
-
     var body: some Scene {
         WindowGroup(id: Self.mainWindowID) {
             ContentView(showSetup: $showSetup)
                 // Wide enough for two columns of library cards next to the
                 // sidebar. At 600 the grid could only ever draw one.
                 .frame(minWidth: ViewWidth.window, minHeight: 316)
+                .tint(Color("AccentColor"))
                 .environmentObject(BottleVM.shared)
                 .onAppear {
                     NSWindow.allowsAutomaticWindowTabbing = false
@@ -138,16 +108,6 @@ struct WhiskyApp: App {
                     }
                     updateGPTKPayloadIfNeeded()
                     startAudioDeviceListening()
-                    // Without a runtime, ContentView is about to present setup;
-                    // the onChange below offers the import once that closes.
-                    if WhiskyWineInstaller.isWhiskyWineInstalled() {
-                        offerLegacyMigrationIfNeeded()
-                    }
-                }
-                .onChange(of: showSetup) { _, isShowing in
-                    if !isShowing {
-                        offerLegacyMigrationIfNeeded()
-                    }
                 }
                 .onReceive(
                     NotificationCenter.default.publisher(for: .crashDiagnosisAvailable)
@@ -182,10 +142,6 @@ struct WhiskyApp: App {
                 .sheet(item: $reportProblem) { context in
                     ReportProblemSheet(initial: context)
                 }
-                .sheet(isPresented: $showMigrate) {
-                    MigrateBottlesSheet()
-                        .environmentObject(BottleVM.shared)
-                }
                 .sheet(item: $crashDiagnosisSheet) { banner in
                     DiagnosticsView(
                         diagnosis: banner.diagnosis,
@@ -208,9 +164,6 @@ struct WhiskyApp: App {
         }
         .handlesExternalEvents(matching: ["*"])
         .commands {
-            CommandGroup(after: .appInfo) {
-                SparkleView(updater: updaterController.updater)
-            }
             CommandGroup(before: .systemServices) {
                 Divider()
                 Button("open.setup") {
@@ -243,9 +196,6 @@ struct WhiskyApp: App {
                     }
                 }
                 .keyboardShortcut("I", modifiers: [.command])
-                Button("Migrate from the Original Whisky…") {
-                    showMigrate = true
-                }
             }
             CommandGroup(after: .importExport) {
                 Button("open.logs") {
@@ -263,12 +213,12 @@ struct WhiskyApp: App {
             }
             CommandGroup(replacing: .help) {
                 Button("help.github") {
-                    if let url = URL(string: "https://github.com/frankea/Whisky") {
+                    if let url = URL(string: "https://github.com/sherucon/Shard") {
                         openURL(url)
                     }
                 }
                 Button("help.issues") {
-                    if let url = URL(string: "https://github.com/frankea/Whisky/issues") {
+                    if let url = URL(string: "https://github.com/sherucon/Shard/issues") {
                         openURL(url)
                     }
                 }
@@ -290,9 +240,11 @@ struct WhiskyApp: App {
         }
         Settings {
             SettingsView()
+                .tint(Color("AccentColor"))
         }
-        MenuBarExtra("Whisky", systemImage: "wineglass", isInserted: $showMenuBarExtra) {
+        MenuBarExtra("Shard", systemImage: "shippingbox", isInserted: $showMenuBarExtra) {
             WhiskyMenuBarView()
+                .tint(Color("AccentColor"))
                 .environmentObject(BottleVM.shared)
         }
     }

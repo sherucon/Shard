@@ -47,7 +47,7 @@ public actor DiscordPresence {
 
     /// The client id in effect, or `nil` when none has been configured.
     ///
-    /// Three sources, first non-empty wins: `WHISKY_DISCORD_CLIENT_ID` in the
+    /// Three sources, first non-empty wins: `SHARD_DISCORD_CLIENT_ID` in the
     /// environment, for testing against your own application; `Local/client-id.txt`
     /// beside this module's resources, which is how a build carries an id the
     /// repository does not; and ``defaultClientID``.
@@ -60,7 +60,7 @@ public actor DiscordPresence {
     }
 
     static func resolveClientID(environment: [String: String], bundled: String?, fallback: String) -> String? {
-        for candidate in [environment["WHISKY_DISCORD_CLIENT_ID"], bundled, fallback] {
+        for candidate in [environment["SHARD_DISCORD_CLIENT_ID"], bundled, fallback] {
             let trimmed = candidate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if !trimmed.isEmpty { return trimmed }
         }
@@ -309,7 +309,7 @@ struct DiscordActivity: Encodable {
 
     let details: String
     let timestamps: Timestamps
-    let assets = Assets(largeImage: "whisky", largeText: "Whisky")
+    let assets = Assets(largeImage: "shard", largeText: "Shard")
 }
 
 struct DiscordActivityArguments: Encodable {

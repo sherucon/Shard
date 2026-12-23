@@ -140,7 +140,7 @@ public enum BottleLocationValidation {
     /// `createFile(atPath:contents:)` because only the throwing form reports
     /// *why* it failed.
     static func probeWrite(in directory: URL, fileManager: FileManager) -> WriteProbe {
-        let probe = directory.appendingPathComponent(".whisky-write-probe-\(UUID().uuidString)")
+        let probe = directory.appendingPathComponent(".shard-write-probe-\(UUID().uuidString)")
         do {
             try Data().write(to: probe, options: .atomic)
             try? fileManager.removeItem(at: probe)

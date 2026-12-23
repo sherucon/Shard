@@ -111,11 +111,9 @@ public struct IssueLink: Equatable, Sendable {
 /// and only then are the reporter's own steps and description shortened.
 public enum IssueURLBuilder {
     /// Where new issues are filed.
-    public static let newIssueURL = "https://github.com/frankea/Whisky/issues/new"
+    public static let newIssueURL = "https://github.com/sherucon/Shard/issues/new"
     /// The issue form the link opens.
     public static let templateName = "bug.yml"
-    /// Discussions, for people without a GitHub account to file an issue with.
-    public static let discussionsURL = URL(string: "https://github.com/frankea/Whisky/discussions")
     /// The longest link this builds, in bytes: under the signed-out limit of
     /// about 6.5 KB, which `scripts/qa/report-link-limit.sh` measures.
     public static let maxURLLength = 6_000
@@ -127,7 +125,7 @@ public enum IssueURLBuilder {
 
     /// The field ids this fills, which must exist in `bug.yml`.
     public static let fieldIDs = [
-        "title", "description", "reproduce", "whisky-version", "wine-version", "diagnostics", "logs"
+        "title", "description", "reproduce", "shard-version", "wine-version", "diagnostics", "logs"
     ]
 
     // MARK: - Building the link
@@ -165,9 +163,9 @@ public enum IssueURLBuilder {
     /// - Parameters:
     ///   - engine: The engine version, such as `4.8.10-beta.1`.
     ///   - patternID: The diagnosis's top crash pattern id.
-    /// - Returns: `<!-- whisky-report v1 engine=<engine> pattern=<id> -->`.
+    /// - Returns: `<!-- shard-report v1 engine=<engine> pattern=<id> -->`.
     public static func marker(engine: String?, patternID: String?) -> String {
-        "<!-- whisky-report v1 engine=\(markerValue(engine)) pattern=\(markerValue(patternID)) -->"
+        "<!-- shard-report v1 engine=\(markerValue(engine)) pattern=\(markerValue(patternID)) -->"
     }
 
     /// A marker value with nothing that could end the comment or split it.
@@ -252,7 +250,7 @@ public enum IssueURLBuilder {
                 ("title", title),
                 ("description", description),
                 ("reproduce", steps),
-                ("whisky-version", whiskyVersion),
+                ("shard-version", whiskyVersion),
                 ("wine-version", engineVersion),
                 ("diagnostics", diagnostics),
                 ("logs", logs)

@@ -219,7 +219,7 @@ public enum DiagnosticExporter {
         timeline: RemediationTimeline? = nil,
         options: ExportOptions
     ) -> String {
-        var markdown = "## Whisky Diagnostic Report\n\n**Generated:** \(Date().formatted())\n\n"
+        var markdown = "## Shard Diagnostic Report\n\n**Generated:** \(Date().formatted())\n\n"
 
         markdown += generateSystemInfoSection()
         if let bottle {

@@ -27,7 +27,7 @@ final class WhiskyWineSetupDiagnosticsTests: XCTestCase {
 
         let report = diagnostics.reportString(stage: "download", error: "boom")
 
-        XCTAssertTrue(report.contains("WhiskyWine Setup Diagnostics"))
+        XCTAssertTrue(report.contains("ShardWine Setup Diagnostics"))
         XCTAssertTrue(report.contains("Stage: download"))
         XCTAssertTrue(report.contains("Error: boom"))
         XCTAssertTrue(report.contains("[NETWORK]"))
@@ -50,7 +50,7 @@ final class WhiskyWineSetupDiagnosticsTests: XCTestCase {
         let lines = WhiskyWineSetupDiagnostics.versionSectionLines(for: info)
 
         XCTAssertEqual(lines.first, "[VERSION]")
-        XCTAssertTrue(lines.contains("WhiskyWine: 3.0.0"))
+        XCTAssertTrue(lines.contains("ShardWine: 3.0.0"))
         XCTAssertTrue(lines.contains("DXVK: 1.10.3"))
     }
 
@@ -59,7 +59,7 @@ final class WhiskyWineSetupDiagnosticsTests: XCTestCase {
 
         let lines = WhiskyWineSetupDiagnostics.versionSectionLines(for: info)
 
-        XCTAssertTrue(lines.contains("WhiskyWine: 3.0.0"))
+        XCTAssertTrue(lines.contains("ShardWine: 3.0.0"))
         XCTAssertFalse(lines.contains(where: { $0.hasPrefix("DXVK:") }))
     }
 

@@ -1744,7 +1744,7 @@ public extension Wine {
     /// - Important: A truncated log holds this marker exactly once: each truncation cuts the
     ///   file back to its head, which ends before the marker. It counts toward `maxLogFileBytes`.
     static let logTruncationMarker =
-        "\n[Whisky] Log truncated: output between the start of the log and the lines below "
+        "\n[Shard] Log truncated: output between the start of the log and the lines below "
             + "was dropped to keep the log under 20 MiB.\n"
 
     /// The URL to the directory where Wine process logs are stored.

@@ -71,7 +71,7 @@ struct WelcomeView: View {
                     isInstalled: $whiskyWineInstalled,
                     shouldCheckInstallStatus: $shouldCheckInstallStatus,
                     showUninstall: true,
-                    name: "WhiskyWine"
+                    name: "ShardWine"
                 )
             }
             .formStyle(.grouped)
@@ -173,7 +173,7 @@ struct InstallStatusView: View {
     }
 
     func uninstall() {
-        if name == "WhiskyWine" {
+        if name == "ShardWine" {
             uninstallWhiskyWineWithOptionalBottles()
         }
 

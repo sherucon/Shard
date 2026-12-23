@@ -172,7 +172,7 @@ struct LibraryCard: View {
         .overlay {
             if isFocused {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Color.accentColor, lineWidth: 3)
+                    .strokeBorder(Color("AccentColor"), lineWidth: 3)
             }
         }
         .shadow(color: .black.opacity(isActive ? 0.28 : 0.16), radius: isActive ? 10 : 5, y: 3)

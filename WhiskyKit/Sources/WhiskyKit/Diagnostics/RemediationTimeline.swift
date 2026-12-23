@@ -168,7 +168,7 @@ public struct RemediationTimeline: Codable, Sendable {
         do {
             try timeline.save(to: url)
         } catch {
-            Logger(subsystem: "com.franke.Whisky", category: "RemediationTimeline")
+            Logger(subsystem: Bundle.whiskyBundleIdentifier, category: "RemediationTimeline")
                 .error("Failed to save remediation timeline: \(error.localizedDescription)")
         }
     }

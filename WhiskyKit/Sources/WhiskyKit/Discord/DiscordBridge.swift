@@ -35,7 +35,7 @@ public enum DiscordBridge {
     private static let logger = Logger(subsystem: Bundle.whiskyBundleIdentifier, category: "DiscordBridge")
 
     /// The relay binary's name, without its extension.
-    public static let executableName = "WhiskyDiscordBridge"
+    public static let executableName = "ShardDiscordBridge"
 
     /// The bundled relay, or `nil` if the resource is missing from this build.
     public static var executableURL: URL? {

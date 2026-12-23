@@ -26,7 +26,7 @@ class WhiskyUITestCase: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-WhiskyUITestMode", "1"]
+        app.launchArguments += ["-ShardUITestMode", "1"]
         // First-launch prompts are modal and block every menu and sheet: the
         // move-to-Applications alert (the test build never runs from there)
         // and Sparkle's ask about automatic update checks.

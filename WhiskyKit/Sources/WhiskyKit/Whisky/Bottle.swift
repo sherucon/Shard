@@ -293,7 +293,9 @@ public final class Bottle: ObservableObject, Equatable, Hashable, Identifiable, 
         blocklist: Set<URL>
     ) -> [URL] {
         var found: [URL] = []
-        for folderName in ["Program Files", "Program Files (x86)"] {
+        // Shard extracts games into drive_c/Games; upstream Whisky only scanned
+        // the two Program Files trees, so repack-installed games stayed invisible.
+        for folderName in ["Program Files", "Program Files (x86)", "Games"] {
             let folderURL = driveC.appending(path: folderName)
             let enumerator = FileManager.default.enumerator(
                 at: folderURL, includingPropertiesForKeys: [.isExecutableKey], options: [.skipsHiddenFiles]

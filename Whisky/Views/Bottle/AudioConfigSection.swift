@@ -76,7 +76,7 @@ struct AudioConfigSection: View {
                     probeResults = results
                     fixOutcome = nil
                 },
-                testExeURL: Bundle.main.url(forResource: "WhiskyAudioTest", withExtension: "exe")
+                testExeURL: Bundle.main.url(forResource: "ShardAudioTest", withExtension: "exe")
             )
             .disabled(isApplyingFix)
 

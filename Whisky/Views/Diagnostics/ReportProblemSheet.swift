@@ -269,10 +269,6 @@ extension ReportProblemSheet {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            if let discussions = IssueURLBuilder.discussionsURL {
-                Link("report.discussions", destination: discussions)
-                    .font(.callout)
-            }
         }
     }
 

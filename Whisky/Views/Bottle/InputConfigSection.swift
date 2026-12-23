@@ -33,7 +33,7 @@ struct InputConfigSection: View {
                 Toggle("Controller Compatibility Mode", isOn: $bottle.settings.controllerCompatibilityMode)
                     .help("""
                     Enables workarounds for common game controller detection \
-                    and mapping issues on macOS (frankea/Whisky#42)
+                    and mapping issues on macOS
                     """)
 
                 if bottle.settings.controllerCompatibilityMode {
@@ -192,7 +192,7 @@ struct InputConfigSection: View {
                         .fontWeight(.semibold)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Color.accentColor.opacity(0.15))
+                        .background(Color("AccentColor").opacity(0.15))
                         .clipShape(Capsule())
                 }
             }

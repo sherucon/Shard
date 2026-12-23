@@ -36,7 +36,7 @@ final class StabilityDiagnosticsTests: XCTestCase {
         )
 
         let report = await StabilityDiagnostics.generateDiagnosticReport(for: bottle, config: config)
-        XCTAssertTrue(report.contains("Whisky Stability Diagnostics Report"))
+        XCTAssertTrue(report.contains("Shard Stability Diagnostics Report"))
         XCTAssertTrue(report.contains("[LOGS]"))
         XCTAssertTrue(report.contains("Logs Folder Status: Not found"))
     }

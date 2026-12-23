@@ -362,7 +362,7 @@ public class WhiskyWineInstaller {
         do {
             try FileManager.default.removeItem(at: libraryFolder)
         } catch {
-            logger.error("Failed to uninstall WhiskyWine: \(error.localizedDescription)")
+            logger.error("Failed to uninstall ShardWine: \(error.localizedDescription)")
         }
     }
 

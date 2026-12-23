@@ -41,7 +41,7 @@ public final class ProcessRegistry: @unchecked Sendable {
 
     /// Posted on the main thread whenever a bottle's tracked processes or launch
     /// session change. `userInfo[bottleURLKey]` holds the bottle's URL.
-    public static let didChangeNotification = Notification.Name("com.franke.Whisky.processRegistryDidChange")
+    public static let didChangeNotification = Notification.Name("com.shard.Shard.processRegistryDidChange")
     /// The `userInfo` key of ``didChangeNotification`` that holds the bottle URL.
     public static let bottleURLKey = "bottleURL"
 
@@ -353,7 +353,7 @@ public final class ProcessRegistry: @unchecked Sendable {
     private func ensureDisplayWakeAssertionLocked() {
         guard displayWakeAssertion == 0, liveLauncherCountLocked() > 0 else { return }
         var assertionID = IOPMAssertionID(0)
-        let reason = "Whisky game running" as CFString
+        let reason = "Shard game running" as CFString
         let result = IOPMAssertionCreateWithName(
             kIOPMAssertionTypeNoDisplaySleep as CFString,
             IOPMAssertionLevel(kIOPMAssertionLevelOn),

@@ -101,7 +101,7 @@ extension Program {
         let command = Wine.generateRunCommand(for: launch)
 
         let scriptURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("whisky-run-\(UUID().uuidString).sh")
+            .appendingPathComponent("shard-run-\(UUID().uuidString).sh")
         try "#!/bin/bash\n\(command)\n".write(to: scriptURL, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
         TempFileTracker.shared.register(file: scriptURL)

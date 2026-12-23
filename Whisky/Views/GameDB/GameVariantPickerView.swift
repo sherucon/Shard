@@ -45,12 +45,12 @@ struct GameVariantPickerView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: 10)
-                        .fill(isSelected ? Color.accentColor : Color(.controlBackgroundColor))
+                        .fill(isSelected ? Color("AccentColor") : Color(.controlBackgroundColor))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
                         .strokeBorder(
-                            isSelected ? Color.accentColor : Color.secondary.opacity(0.3),
+                            isSelected ? Color("AccentColor") : Color.secondary.opacity(0.3),
                             lineWidth: isSelected ? 2 : 1
                         )
                 )

@@ -85,7 +85,7 @@ extension FileManager {
     /// half-copied file into the system directory. A name of its own per
     /// install makes each temp private to the call that made it.
     func uniqueTempURL(beside url: URL) -> URL {
-        url.appendingPathExtension("whisky-tmp-\(UUID().uuidString)")
+        url.appendingPathExtension("shard-tmp-\(UUID().uuidString)")
     }
 
     /// Removes the fixed-name temp (`<name>.whisky-tmp`) an interrupted

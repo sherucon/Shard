@@ -103,7 +103,7 @@ final class SystemInfoTests: XCTestCase {
 
     func testMarkdownListLeavesOutUnknownsAndAGPUThatIsTheChip() {
         let list = sample().markdownList
-        XCTAssertTrue(list.hasPrefix("- **Whisky:** 3.10.4 (52)\n- **Engine:** 4.8.7\n"))
+        XCTAssertTrue(list.hasPrefix("- **Shard:** 3.10.4 (52)\n- **Engine:** 4.8.7\n"))
         XCTAssertTrue(list.contains("- **DXVK:** 1.10.3\n"))
         XCTAssertFalse(list.contains("DXMT"))
         XCTAssertTrue(list.contains("- **Mac:** Mac15,6\n- **Chip:** Apple M3 Pro\n- **Memory:** 18 GB\n"))
@@ -114,7 +114,7 @@ final class SystemInfoTests: XCTestCase {
 
     func testDictionaryCarriesTheEngineAndHardware() {
         let info = sample(engine: "4.8.10-beta.1", beta: true).dictionary
-        XCTAssertEqual(info["whiskyWineVersion"], "4.8.10-beta.1")
+        XCTAssertEqual(info["shardWineVersion"], "4.8.10-beta.1")
         XCTAssertEqual(info["engineIsBeta"], "true")
         XCTAssertEqual(info["macModel"], "Mac15,6")
         XCTAssertEqual(info["chip"], "Apple M3 Pro")
@@ -133,7 +133,7 @@ final class SystemInfoTests: XCTestCase {
 
     func testBetaResultLineNamesTheBetaTheMacAndTheResult() {
         let line = BetaFeedback.resultLine(tag: "v4.8.10-beta.1", system: sample(), fixed: true)
-        XCTAssertEqual(line, "Beta v4.8.10-beta.1: fixed. Mac15,6, Apple M3 Pro, macOS 15.2.0, Whisky 3.10.4 (52)")
+        XCTAssertEqual(line, "Beta v4.8.10-beta.1: fixed. Mac15,6, Apple M3 Pro, macOS 15.2.0, Shard 3.10.4 (52)")
         XCTAssertTrue(
             BetaFeedback.resultLine(tag: "v4.8.10-beta.1", system: sample(), fixed: false)
                 .hasPrefix("Beta v4.8.10-beta.1: still broken. ")

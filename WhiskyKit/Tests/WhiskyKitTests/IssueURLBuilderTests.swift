@@ -55,7 +55,7 @@ final class IssueURLBuilderTests: XCTestCase {
         let link = IssueURLBuilder.link(for: draft())
         XCTAssertFalse(link.wasTrimmed)
         XCTAssertTrue(link.url.absoluteString
-            .hasPrefix("https://github.com/frankea/Whisky/issues/new?template=bug.yml&"))
+            .hasPrefix("https://github.com/sherucon/Shard/issues/new?template=bug.yml&"))
         XCTAssertEqual(queryValue("description", in: link.url), "The game shows a black window.")
         XCTAssertEqual(queryValue("reproduce", in: link.url), "1. Launch it")
         XCTAssertEqual(queryValue("wine-version", in: link.url), "4.8.10-beta.1")
@@ -63,7 +63,7 @@ final class IssueURLBuilderTests: XCTestCase {
         XCTAssertEqual(queryValue("logs", in: link.url), "line 1\nline 2")
         let diagnostics = queryValue("diagnostics", in: link.url) ?? ""
         XCTAssertTrue(diagnostics
-            .hasPrefix("<!-- whisky-report v1 engine=4.8.10-beta.1 pattern=dll-load-failure -->\n\n"))
+            .hasPrefix("<!-- shard-report v1 engine=4.8.10-beta.1 pattern=dll-load-failure -->\n\n"))
         XCTAssertTrue(diagnostics.contains("**Bottle:** Games"))
         XCTAssertTrue(diagnostics.contains("Exit code: 1"))
     }
@@ -152,11 +152,11 @@ final class IssueURLBuilderTests: XCTestCase {
     func testMarkerValuesCannotBreakTheComment() {
         XCTAssertEqual(
             IssueURLBuilder.marker(engine: nil, patternID: nil),
-            "<!-- whisky-report v1 engine=none pattern=none -->"
+            "<!-- shard-report v1 engine=none pattern=none -->"
         )
         XCTAssertEqual(
             IssueURLBuilder.marker(engine: "4.8 -->x", patternID: "a--b\nc"),
-            "<!-- whisky-report v1 engine=4.8x pattern=a-bc -->"
+            "<!-- shard-report v1 engine=4.8x pattern=a-bc -->"
         )
     }
 

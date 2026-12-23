@@ -79,7 +79,7 @@ final class WhiskyUITestsReportProblem: WhiskyUITestCase {
         field.typeText(description)
 
         let preview = previewText(containing: description)
-        XCTAssertTrue(preview.contains("whisky-report v1"))
+        XCTAssertTrue(preview.contains("shard-report v1"))
         for name in identifyingNames {
             XCTAssertFalse(preview.localizedCaseInsensitiveContains(name), "preview shows \(name)")
         }
@@ -89,7 +89,7 @@ final class WhiskyUITestsReportProblem: WhiskyUITestCase {
         copy.click()
         let copied = NSPasteboard.general.string(forType: .string) ?? ""
         XCTAssertTrue(copied.contains("### Description\n\n\(description)"))
-        XCTAssertTrue(copied.contains("<!-- whisky-report v1 "))
+        XCTAssertTrue(copied.contains("<!-- shard-report v1 "))
 
         app.buttons["Cancel"].click()
         XCTAssertFalse(app.textViews["report.whatHappened"].waitForExistence(timeout: 1))

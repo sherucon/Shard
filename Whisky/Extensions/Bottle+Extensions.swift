@@ -60,7 +60,7 @@ extension Bottle {
     }
 
     func openTerminal() {
-        guard let whiskyCmdURL = Bundle.main.url(forResource: "WhiskyCmd", withExtension: nil) else { return }
+        guard let whiskyCmdURL = Bundle.main.url(forResource: "ShardCmd", withExtension: nil) else { return }
 
         // Build a shell command that sources the WhiskyCmd environment.
         // Single-quoted through ShellQuoting: `.esc` backslash-escapes spaces,
@@ -74,7 +74,7 @@ extension Bottle {
 
         // Write to temp script file to handle all terminal apps consistently
         let tempDir = FileManager.default.temporaryDirectory
-        let scriptURL = tempDir.appendingPathComponent("whisky-env-\(UUID().uuidString).sh")
+        let scriptURL = tempDir.appendingPathComponent("shard-env-\(UUID().uuidString).sh")
 
         do {
             try scriptContent.write(to: scriptURL, atomically: true, encoding: .utf8)

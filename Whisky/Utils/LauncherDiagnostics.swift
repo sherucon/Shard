@@ -56,7 +56,7 @@ enum LauncherDiagnostics {
     static func generateDiagnosticReport(for bottle: Bottle) async -> String {
         var report = """
         ═══════════════════════════════════════════════════════
-        Whisky Launcher Diagnostics Report
+        Shard Launcher Diagnostics Report
         Generated: \(Date().formatted())
         ═══════════════════════════════════════════════════════
 
@@ -307,7 +307,7 @@ enum LauncherDiagnostics {
     ///
     /// - Parameters:
     ///   - report: The diagnostic report string
-    ///   - filename: Optional filename (default: "whisky-diagnostics-<timestamp>.txt")
+    ///   - filename: Optional filename (default: "shard-diagnostics-<timestamp>.txt")
     /// - Returns: URL to the exported file
     /// - Throws: Error if file cannot be written
     @discardableResult
@@ -319,7 +319,7 @@ enum LauncherDiagnostics {
 
         let timestamp = ISO8601DateFormatter().string(from: Date())
             .replacingOccurrences(of: ":", with: "-")
-        let finalFilename = filename ?? "whisky-diagnostics-\(timestamp).txt"
+        let finalFilename = filename ?? "shard-diagnostics-\(timestamp).txt"
 
         let fileURL = documentsURL.appendingPathComponent(finalFilename)
         try report.write(to: fileURL, atomically: true, encoding: .utf8)

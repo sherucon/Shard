@@ -45,7 +45,7 @@ extension Wine {
     @MainActor
     static func importRegistry(document: String, bottle: Bottle) async throws {
         let url = FileManager.default.temporaryDirectory
-            .appending(path: "whisky-registry-\(UUID().uuidString).reg")
+            .appending(path: "shard-registry-\(UUID().uuidString).reg")
         try ("\u{FEFF}" + document).write(to: url, atomically: true, encoding: .utf16LittleEndian)
         defer { try? FileManager.default.removeItem(at: url) }
 

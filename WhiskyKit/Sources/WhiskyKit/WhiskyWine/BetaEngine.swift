@@ -90,7 +90,7 @@ public enum BetaEngine {
     public static let releasesAPIURL = URL(string: "https://api.github.com/repos/frankea/Whisky/releases?per_page=50")
 
     /// The name of the record ``recordInstalled(_:)`` writes into `Libraries/`.
-    static let recordFileName = "WhiskyWineBeta.plist"
+    static let recordFileName = "ShardWineBeta.plist"
 
     /// The engine archive every Wine Libraries release carries.
     static let archiveAssetName = "Libraries.tar.gz"

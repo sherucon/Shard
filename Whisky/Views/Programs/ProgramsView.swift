@@ -191,7 +191,7 @@ struct ProgramItemView: View {
                     .contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(.plain)
-            .foregroundColor(program.pinned ? .accentColor : .secondary)
+            .foregroundColor(program.pinned ? Color("AccentColor") : .secondary)
             .opacity(program.pinned ? 1 : showButtons ? 1 : 0)
             Text(program.name)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,7 +226,7 @@ struct ProgramItemView: View {
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.plain)
-                .foregroundStyle(isLaunching ? Color.accentColor : .secondary)
+                .foregroundStyle(isLaunching ? Color("AccentColor") : .secondary)
                 .disabled(isLaunching)
                 .help("button.run")
             }

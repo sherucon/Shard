@@ -36,7 +36,7 @@ public enum WinePrefixBootstrapError: LocalizedError, Equatable {
                 localized: "wine.prefix.bootstrap.runtimeMissing",
                 defaultValue: """
                 This bottle's Wine prefix can't be set up because the Wine runtime isn't installed. \
-                Open Whisky to install it, then try again.
+                Open Shard to install it, then try again.
                 """
             )
         case .incomplete:

@@ -38,7 +38,7 @@ public final class WineAudioTestProbe: AudioProbe, @unchecked Sendable {
     private let bottle: Bottle
     private let testExeURL: URL?
     private let logger = Logger(
-        subsystem: "com.franke.Whisky",
+        subsystem: Bundle.whiskyBundleIdentifier,
         category: "WineAudioTestProbe"
     )
 
@@ -63,7 +63,7 @@ public final class WineAudioTestProbe: AudioProbe, @unchecked Sendable {
                 probeId: id,
                 status: .skipped,
                 summary: String(localized: "audio.probe.wineTest.unavailable"),
-                evidence: ["WhiskyAudioTest.exe not found in app bundle"]
+                evidence: ["ShardAudioTest.exe not found in app bundle"]
             )
         }
 
@@ -108,7 +108,7 @@ public final class WineAudioTestProbe: AudioProbe, @unchecked Sendable {
 
         do {
             let stream = try Wine.runWineProcess(
-                name: "WhiskyAudioTest",
+                name: "ShardAudioTest",
                 args: args,
                 bottle: bottle,
                 environment: environment

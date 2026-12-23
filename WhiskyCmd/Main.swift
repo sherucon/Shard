@@ -39,9 +39,9 @@ struct DomainError: LocalizedError {
 }
 
 @main
-struct Whisky: AsyncParsableCommand {
+struct Shard: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "A CLI interface for Whisky.",
+        abstract: "A CLI interface for Shard.",
         discussion: """
         Exit codes: 64 for a malformed invocation (unknown flags, missing or \
         empty arguments; printed with usage), 1 for a well-formed command \
@@ -67,7 +67,7 @@ struct Whisky: AsyncParsableCommand {
     )
 }
 
-extension Whisky {
+extension Shard {
     struct List: AsyncParsableCommand {
         static let configuration = CommandConfiguration(abstract: "List existing bottles.")
 
@@ -163,9 +163,9 @@ extension Whisky {
             case .notADirectory:
                 "\(path) is a file, not a bottle directory."
             case .missingMetadata:
-                "\(path) is not a Whisky bottle: it has no Metadata.plist."
+                "\(path) is not a Shard bottle: it has no Metadata.plist."
             case .unreadableMetadata:
-                "\(path) is not a Whisky bottle: its Metadata.plist could not be read."
+                "\(path) is not a Shard bottle: its Metadata.plist could not be read."
             }
         }
     }
@@ -210,7 +210,7 @@ extension Whisky {
 
     struct Remove: AsyncParsableCommand {
         static let configuration = CommandConfiguration(
-            abstract: "Remove an existing bottle from Whisky.",
+            abstract: "Remove an existing bottle from Shard.",
             discussion: "This will not remove the bottle from disk."
         )
 
@@ -233,10 +233,10 @@ extension Whisky {
 
     struct Run: AsyncParsableCommand {
         static let configuration = CommandConfiguration(
-            abstract: "Run a program with Whisky.",
+            abstract: "Run a program with Shard.",
             discussion: """
             Runs a Windows program directly using Wine, with the same settings \
-            and preparation as a launch from Whisky. Use --command to print the \
+            and preparation as a launch from Shard. Use --command to print the \
             command instead: the bottle is prepared first (DLL overrides written \
             to its registry, graphics backend files deployed), so the printed \
             command runs the program the same way. Use --follow to stream program \
@@ -246,7 +246,7 @@ extension Whisky {
             Options the program itself takes (for example --disable-gpu) are \
             passed through as written. If a program option has the same name \
             as one of run's own options, put it after a bare -- separator: \
-            whisky run MyBottle app.exe -- --follow
+            shard run MyBottle app.exe -- --follow
             """
         )
 
@@ -301,7 +301,7 @@ extension Whisky {
                 // Print the command for manual execution or scripting. The bottle
                 // is prepared the way a launch prepares it, since the registry and
                 // prefix state that preparation leaves behind is part of what makes
-                // the command behave like a launch from Whisky.
+                // the command behave like a launch from Shard.
                 let terminalCommand = try await program.prepareTerminalCommand(args: args)
                 print(terminalCommand)
             } else if follow {
@@ -508,21 +508,21 @@ extension Whisky {
     }
 
     struct Install: ParsableCommand {
-        static let configuration = CommandConfiguration(abstract: "Install WhiskyWine.")
+        static let configuration = CommandConfiguration(abstract: "Install ShardWine.")
 
         mutating func run() throws {}
     }
 
     struct Uninstall: ParsableCommand {
-        static let configuration = CommandConfiguration(abstract: "Uninstall WhiskyWine.")
+        static let configuration = CommandConfiguration(abstract: "Uninstall ShardWine.")
 
-        @Flag(name: [.long, .short], help: "Uninstall WhiskyWine") var whiskyWine = false
+        @Flag(name: [.long, .short], help: "Uninstall ShardWine") var whiskyWine = false
 
         mutating func run() throws {}
     }
 }
 
-extension Whisky {
+extension Shard {
     struct Games: AsyncParsableCommand {
         static let configuration = CommandConfiguration(
             abstract: "List Steam games installed in a bottle."

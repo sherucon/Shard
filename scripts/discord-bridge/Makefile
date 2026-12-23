@@ -1,6 +1,6 @@
 CC = x86_64-w64-mingw32-gcc
 CFLAGS = -O2 -Wall -Wextra
-TARGET := WhiskyDiscordBridge.exe
+TARGET := ShardDiscordBridge.exe
 RESOURCES := ../../WhiskyKit/Sources/WhiskyKit/Discord/Resources
 
 all: $(TARGET)

@@ -169,7 +169,7 @@ public enum TerminalApp: String, CaseIterable, Identifiable {
         case .warp:
             // Warp requires a script file since it doesn't support do script
             let scriptURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent("whisky-env-\(UUID().uuidString).sh")
+                .appendingPathComponent("shard-env-\(UUID().uuidString).sh")
             let unescaped = command.replacingOccurrences(of: "\\\"", with: "\"")
             let content = "#!/bin/bash\n\(unescaped)\n"
 

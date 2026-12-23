@@ -100,9 +100,13 @@ extension ContentView {
         Button {
             selected = nil
         } label: {
-            Label("library.title", systemImage: "square.grid.2x2")
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+            HStack(spacing: 6) {
+                Image(systemName: "square.grid.2x2")
+                    .foregroundStyle(Color("AccentColor"))
+                Text("library.title")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .listRowBackground(
@@ -124,19 +128,32 @@ extension ContentView {
             LibraryView(selectedBottle: $selected, refresh: $triggerRefresh)
         } else {
             if bottleVM.bottles.isEmpty || bottleVM.countActive() == 0, bottlesLoaded {
-                VStack {
+                VStack(spacing: 12) {
                     Text("main.createFirst")
-                    Button {
-                        showBottleCreation.toggle()
-                    } label: {
-                        HStack {
-                            Image(systemName: "plus")
-                            Text("button.createBottle")
+                    HStack(spacing: 10) {
+                        Button {
+                            showRepackImport = true
+                        } label: {
+                            HStack {
+                                Image(systemName: "shippingbox")
+                                Text("Add FitGirl Repack")
+                            }
+                            .padding(6)
                         }
-                        .padding(6)
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color("AccentColor"))
+                        .accessibilityIdentifier("empty.addRepack")
+                        Button {
+                            showBottleCreation.toggle()
+                        } label: {
+                            HStack {
+                                Image(systemName: "plus")
+                                Text("button.createBottle")
+                            }
+                            .padding(6)
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.accentColor)
                 }
             }
         }

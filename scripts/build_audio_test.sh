@@ -15,13 +15,13 @@
 # You should have received a copy of the GNU General Public License along with Whisky.
 # If not, see https://www.gnu.org/licenses/.
 #
-# Cross-compiles whisky_audio_test.c into WhiskyAudioTest.exe using MinGW.
+# Cross-compiles whisky_audio_test.c into ShardAudioTest.exe using MinGW.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SOURCE="${SCRIPT_DIR}/whisky_audio_test.c"
-OUTPUT="${SCRIPT_DIR}/WhiskyAudioTest.exe"
+OUTPUT="${SCRIPT_DIR}/ShardAudioTest.exe"
 DEST_DIR="${SCRIPT_DIR}/../Whisky/Resources"
 COMPILER="x86_64-w64-mingw32-gcc"
 
@@ -31,14 +31,14 @@ if ! command -v "${COMPILER}" &>/dev/null; then
     exit 1
 fi
 
-echo "Compiling WhiskyAudioTest.exe..."
+echo "Compiling ShardAudioTest.exe..."
 "${COMPILER}" -o "${OUTPUT}" "${SOURCE}" -lwinmm -lm
 
 echo "Build successful: ${OUTPUT}"
 
 if [ -d "${DEST_DIR}" ]; then
-    cp "${OUTPUT}" "${DEST_DIR}/WhiskyAudioTest.exe"
-    echo "Copied to ${DEST_DIR}/WhiskyAudioTest.exe"
+    cp "${OUTPUT}" "${DEST_DIR}/ShardAudioTest.exe"
+    echo "Copied to ${DEST_DIR}/ShardAudioTest.exe"
 else
     echo "Warning: ${DEST_DIR} does not exist. Copy manually to Whisky/Resources/."
 fi

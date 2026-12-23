@@ -289,7 +289,7 @@ public struct ProblemReport: Equatable, Sendable {
 public enum BetaFeedback {
     /// Open issues labelled for beta testing, where testers report back.
     public static let issuesURL = URL(
-        string: "https://github.com/frankea/Whisky/issues?q=is%3Aissue+is%3Aopen+label%3Abeta-testing"
+        string: "https://github.com/sherucon/Shard/issues"
     )
 
     /// One line saying whether the beta fixed the problem, and on what.
@@ -298,13 +298,13 @@ public enum BetaFeedback {
     ///   - tag: The beta's release tag, such as `v4.8.10-beta.1`.
     ///   - system: The Mac it was tried on.
     ///   - fixed: Whether the beta fixed the problem.
-    /// - Returns: `Beta v4.8.10-beta.1: fixed. Mac15,6, Apple M3 Pro, macOS 15.2.0, Whisky 3.10.4 (52)`.
+    /// - Returns: `Beta v4.8.10-beta.1: fixed. Mac15,6, Apple M3 Pro, macOS 15.2.0, Shard 0.1.0 (1)`.
     public static func resultLine(tag: String, system: SystemInfo, fixed: Bool) -> String {
         let mac = [
             system.macModel,
             system.chip,
             "macOS \(system.macOSVersion)",
-            "Whisky \(system.appVersionDescription)"
+            "Shard \(system.appVersionDescription)"
         ]
         .compactMap(\.self)
         .joined(separator: ", ")

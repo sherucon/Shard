@@ -14,8 +14,7 @@ updates:
     open-pull-requests-limit: 5
     
   # Maintain dependencies for WhiskyKit's standalone Swift package (WhiskyKit/Package.swift only)
-  # Note: Main Whisky project dependencies (Sparkle, etc.) are in Xcode project-based SPM
-  # which Dependabot doesn't support - only standalone Package.swift files are tracked
+  # Main app dependencies are managed in the Xcode project.
   - package-ecosystem: "swift"
     directory: "/WhiskyKit"
     schedule:

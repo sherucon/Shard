@@ -119,7 +119,7 @@ struct ConsoleRunHistoryView: View {
                 .background(
                     RoundedRectangle(cornerRadius: 6)
                         .fill(selectedRunId == entry.id
-                            ? Color.accentColor.opacity(0.15)
+                            ? Color("AccentColor").opacity(0.15)
                             : Color.clear)
                 )
             }
@@ -172,7 +172,7 @@ struct ConsoleRunHistoryView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 4)
                             .fill(selectedRunId == entry.id
-                                ? Color.accentColor.opacity(0.15)
+                                ? Color("AccentColor").opacity(0.15)
                                 : Color.clear)
                     )
                 }

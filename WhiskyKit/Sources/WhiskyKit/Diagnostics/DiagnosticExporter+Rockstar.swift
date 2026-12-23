@@ -61,7 +61,7 @@ enum RockstarD3DCopyKind: Equatable {
 
     var summary: String {
         switch self {
-        case .recorded: "Whisky's copy"
+        case .recorded: "Shard's copy"
         case .dxvkPayload: "DXVK payload (unrecorded)"
         case let .changed(digest): "changed (\(digest))"
         case .missing: "missing"

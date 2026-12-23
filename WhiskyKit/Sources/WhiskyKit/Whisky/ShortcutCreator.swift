@@ -216,10 +216,10 @@ public extension ShortcutCreator {
     ///   - notFoundMessage: Message of that alert.
     static func liveLaunchScript(
         for target: LiveTarget,
-        notFoundTitle: String = String(localized: "shortcut.notFound.title", defaultValue: "Whisky not found"),
+        notFoundTitle: String = String(localized: "shortcut.notFound.title", defaultValue: "Shard not found"),
         notFoundMessage: String = String(
             localized: "shortcut.notFound.message",
-            defaultValue: "Install Whisky to use this shortcut."
+            defaultValue: "Install Shard to use this shortcut."
         )
     ) -> String {
         let invocation = switch target {
@@ -234,17 +234,17 @@ public extension ShortcutCreator {
             + " message \(appleScriptQuoted(notFoundMessage))"
 
         return """
-        WHISKY_CMD="/Applications/Whisky.app/Contents/Resources/WhiskyCmd"
-        if [ ! -x "$WHISKY_CMD" ]; then
-            WHISKY_APP="$(mdfind "kMDItemCFBundleIdentifier == '\(Bundle
+        SHARD_CMD="/Applications/Shard.app/Contents/Resources/ShardCmd"
+        if [ ! -x "$SHARD_CMD" ]; then
+            SHARD_APP="$(mdfind "kMDItemCFBundleIdentifier == '\(Bundle
             .whiskyBundleIdentifier)'" 2>/dev/null | head -n 1)"
-            WHISKY_CMD="$WHISKY_APP/Contents/Resources/WhiskyCmd"
+            SHARD_CMD="$SHARD_APP/Contents/Resources/ShardCmd"
         fi
-        if [ ! -x "$WHISKY_CMD" ]; then
+        if [ ! -x "$SHARD_CMD" ]; then
             osascript -e \(shellQuoted(alert))
             exit 1
         fi
-        exec "$WHISKY_CMD" \(invocation)
+        exec "$SHARD_CMD" \(invocation)
         """
     }
 
