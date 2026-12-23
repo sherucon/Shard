@@ -1,91 +1,149 @@
 #!/bin/bash
 #
-# release.sh
+#  release.sh
+#  Shard
 #
-# This file is part of Whisky.
+#  This file is part of Shard, a GPL-3.0 fork of Whisky.
 #
-# Whisky is free software: you can redistribute it and/or modify it under the terms
-# of the GNU General Public License as published by the Free Software Foundation,
-# either version 3 of the License, or (at your option) any later version.
+#  Builds, signs, and packages Shard for GitHub Releases.
 #
-# Whisky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-# See the GNU General Public License for more details.
+#  Shard releases are signed with the self-signed "Shard Release Signing"
+#  certificate in the maintainer's login keychain. This is not Apple
+#  notarization: browser downloads still need the first-launch Open Anyway
+#  step, while scripts/install.sh and the Homebrew cask provide smoother
+#  install paths.
 #
-# You should have received a copy of the GNU General Public License along with Whisky.
-# If not, see https://www.gnu.org/licenses/.
+#  Prerequisites:
+#    - Xcode 27+ with the macOS SDK
+#    - "Shard Release Signing" code-signing identity in the login keychain
+#    - Homebrew python3 and innoextract for scripts/prepare-bundled-tools.sh
 #
-# Builds, signs, notarizes, staples, and packages Whisky.app as a DMG.
-#
-# Prerequisites:
-#   - Developer ID Application certificate installed in Keychain
-#   - notarytool credentials stored under profile name "AC_PASSWORD"
-#
-# Usage: scripts/release.sh <version>
-# Example: scripts/release.sh 3.0.0
+#  Usage: scripts/release.sh <version>
 
 set -euo pipefail
 
 VERSION="${1:?usage: scripts/release.sh <version>}"
-NOTARY_PROFILE="${NOTARY_PROFILE:-AC_PASSWORD}"
-
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$PROJECT_DIR/build/release"
-ARCHIVE_PATH="$BUILD_DIR/Whisky.xcarchive"
-EXPORT_PATH="$BUILD_DIR/export"
-DMG_PATH="$BUILD_DIR/Whisky-$VERSION.dmg"
+DERIVED_DATA="$BUILD_DIR/DerivedData"
+SIGN_IDENTITY="${SHARD_SIGN_IDENTITY:-Shard Release Signing}"
+APP_NAME="Shard"
+DMG_NAME="Shard-${VERSION}-arm64.dmg"
+DMG_PATH="$BUILD_DIR/$DMG_NAME"
 
 cd "$PROJECT_DIR"
+
+if ! grep -q "MARKETING_VERSION = ${VERSION};" Whisky.xcodeproj/project.pbxproj; then
+    echo "error: MARKETING_VERSION in Whisky.xcodeproj/project.pbxproj is not ${VERSION}" >&2
+    exit 1
+fi
+
+if ! security find-identity -v -p codesigning | grep -Fq "\"$SIGN_IDENTITY\""; then
+    echo "error: code-signing identity '$SIGN_IDENTITY' not found in the login keychain" >&2
+    echo "Create the Shard Release Signing certificate or set SHARD_SIGN_IDENTITY." >&2
+    exit 1
+fi
+
+"$PROJECT_DIR/scripts/prepare-bundled-tools.sh"
+
+rm -rf "$DERIVED_DATA"
 mkdir -p "$BUILD_DIR"
 
-echo "==> Archiving Whisky $VERSION"
+echo "==> Building Shard $VERSION (Release, arm64)"
+SKIP_SWIFTLINT_BUILD_PHASE=YES \
 xcodebuild \
     -project Whisky.xcodeproj \
     -scheme Whisky \
     -configuration Release \
-    -destination 'generic/platform=macOS' \
-    -archivePath "$ARCHIVE_PATH" \
-    -allowProvisioningUpdates \
-    archive
+    -derivedDataPath "$DERIVED_DATA" \
+    -destination 'platform=macOS,arch=arm64' \
+    CODE_SIGNING_ALLOWED=NO \
+    clean build
 
-echo "==> Exporting and re-signing with Developer ID"
-rm -rf "$EXPORT_PATH"
-xcodebuild \
-    -exportArchive \
-    -archivePath "$ARCHIVE_PATH" \
-    -exportPath "$EXPORT_PATH" \
-    -exportOptionsPlist scripts/exportOptions.plist \
-    -allowProvisioningUpdates
+APP_PATH="$DERIVED_DATA/Build/Products/Release/Shard.app"
+if [[ ! -d "$APP_PATH" ]]; then
+    echo "error: built app not found at $APP_PATH" >&2
+    exit 1
+fi
 
-APP_PATH="$EXPORT_PATH/Whisky.app"
-[ -d "$APP_PATH" ] || { echo "Whisky.app not found at $APP_PATH"; exit 1; }
+echo "==> Adding license and notice files to app resources"
+cp "$PROJECT_DIR/LICENSE" "$PROJECT_DIR/NOTICE.md" "$APP_PATH/Contents/Resources/"
+
+sign_macho_tree() {
+    local root="$1"
+    while IFS= read -r -d '' file; do
+        if file -b "$file" | grep -q 'Mach-O'; then
+            codesign --force --sign "$SIGN_IDENTITY" "$file" >/dev/null
+        fi
+    done < <(find "$root" -type f -print0)
+}
+
+echo "==> Signing bundled code with '$SIGN_IDENTITY'"
+for nested in "$APP_PATH/Contents/Resources" "$APP_PATH/Contents/Frameworks"; do
+    if [[ -d "$nested" ]]; then
+        sign_macho_tree "$nested"
+    fi
+done
+
+APPEX="$APP_PATH/Contents/PlugIns/WhiskyThumbnail.appex"
+if [[ -d "$APPEX" ]]; then
+    sign_macho_tree "$APPEX/Contents"
+    codesign --force --sign "$SIGN_IDENTITY" \
+        --entitlements "$PROJECT_DIR/WhiskyThumbnail/WhiskyThumbnail.entitlements" \
+        "$APPEX" >/dev/null
+fi
+
+codesign --force --sign "$SIGN_IDENTITY" \
+    --entitlements "$PROJECT_DIR/Whisky/Whisky.entitlements" \
+    "$APP_PATH" >/dev/null
 
 echo "==> Verifying signature"
 codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+codesign -dv --verbose=2 "$APP_PATH" 2>&1 | grep -E 'Identifier=|Signature=|Authority=|TeamIdentifier=' || true
 
 echo "==> Building DMG"
+STAGING="$BUILD_DIR/dmg"
+rm -rf "$STAGING"
+mkdir -p "$STAGING"
+ditto "$APP_PATH" "$STAGING/Shard.app"
+ln -s /Applications "$STAGING/Applications"
+cat > "$STAGING/Install Shard.txt" <<'EOF'
+Install Shard
+=============
+
+1. Drag Shard.app into the Applications folder.
+2. The first time you open Shard, macOS Gatekeeper will block it because Shard is not notarized by Apple.
+3. Open System Settings > Privacy & Security, scroll to Security, and click "Open Anyway" next to Shard.
+4. Confirm and open Shard again.
+
+Smoother install options
+------------------------
+
+Terminal one-liner (installs to /Applications and skips Gatekeeper):
+
+  curl -fsSL https://raw.githubusercontent.com/sherucon/Shard/main/scripts/install.sh | bash
+
+Homebrew:
+
+  brew tap sherucon/shard
+  brew install --cask shard
+
+Shard requires Apple Silicon and macOS 15 or newer.
+The ShardWine runtime is downloaded on first setup.
+For source, issues, and release notes: https://github.com/sherucon/Shard
+EOF
+cp "$PROJECT_DIR/LICENSE" "$PROJECT_DIR/NOTICE.md" "$STAGING/"
+
 rm -f "$DMG_PATH"
 hdiutil create \
-    -volname "Whisky" \
-    -srcfolder "$APP_PATH" \
+    -volname "Shard" \
+    -srcfolder "$STAGING" \
     -ov -format UDZO \
-    "$DMG_PATH"
+    "$DMG_PATH" >/dev/null
+rm -rf "$STAGING"
 
-echo "==> Signing DMG"
-codesign --sign "Developer ID Application" --timestamp "$DMG_PATH"
-
-echo "==> Submitting to notary service (this can take several minutes)"
-xcrun notarytool submit "$DMG_PATH" \
-    --keychain-profile "$NOTARY_PROFILE" \
-    --wait
-
-echo "==> Stapling notarization ticket"
-xcrun stapler staple "$DMG_PATH"
-
-echo "==> Verifying stapled DMG"
-xcrun stapler validate "$DMG_PATH"
-spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG_PATH" || true
+(cd "$BUILD_DIR" && shasum -a 256 "$DMG_NAME" > "$DMG_NAME.sha256")
 
 echo
-echo "Build artifact: $DMG_PATH"
-shasum -a 256 "$DMG_PATH"
+echo "Built: $DMG_PATH"
+echo "SHA-256: $(cut -d' ' -f1 "$BUILD_DIR/$DMG_NAME.sha256")"

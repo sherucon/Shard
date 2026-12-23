@@ -4,6 +4,33 @@ Shard is a standalone macOS app for unpacking FitGirl repacks into real game fil
 
 It is a fork of [Whisky](https://github.com/frankea/Whisky) (tag `app-v3.10.5`, GPL-3.0), which is itself the community fork of the archived Whisky project. Shard keeps Whisky's bottle management, Wine/GPTK runtime handling, settings, and launcher, and adds a repack import flow on top.
 
+## Installation
+
+Shard releases are available on [GitHub Releases](https://github.com/sherucon/Shard/releases). Shard requires Apple Silicon and macOS 15 or newer.
+
+### Terminal installer (recommended)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sherucon/Shard/main/scripts/install.sh | bash
+```
+
+The installer downloads the latest release, checks its SHA-256, installs `/Applications/Shard.app`, and removes the browser quarantine flag.
+
+### Homebrew
+
+```sh
+brew tap sherucon/shard
+brew install --cask shard
+```
+
+Update with `brew upgrade --cask shard`.
+
+### Direct DMG
+
+Download `Shard-<version>-arm64.dmg` from Releases, drag `Shard.app` to Applications, then open **System Settings > Privacy & Security** and choose **Open Anyway** the first time.
+
+Shard releases are signed with the project's self-signed certificate, not notarized by Apple. Browser downloads therefore need the one-time Open Anyway step; the terminal installer and Homebrew paths avoid it. See [Homebrew Tap for Shard](https://github.com/sherucon/homebrew-shard).
+
 ## License
 
 Shard is free software under the GNU General Public License v3.0. See `LICENSE`. Original Whisky copyright and credits are preserved; see `NOTICE.md`.
@@ -11,6 +38,7 @@ Shard is free software under the GNU General Public License v3.0. See `LICENSE`.
 ## Current features
 
 - Forked Whisky UI and WhiskyKit runtime with the app renamed to Shard (`com.shard.Shard`).
+- Release builds bundle a pruned, relocatable CPython 3.13 runtime and `innoextract` with its dylibs, so importing works without Homebrew or Xcode tools.
 - **Add FitGirl Repack** flow in the toolbar and the empty library screen:
   - Choose a local FitGirl repack folder (`setup.exe` plus `.bin` parts). No download or torrent client.
   - Uses `innoextract` to read the setup payload without running `setup.exe`.
@@ -36,7 +64,7 @@ Shard is free software under the GNU General Public License v3.0. See `LICENSE`.
 
 ## Building
 
-Requirements: Xcode 27+, Rust (only if rebuilding native helpers), Python 3, `innoextract` on PATH (for local development builds).
+Requirements: Xcode 27+, Rust (only if rebuilding native helpers), Python 3, and `innoextract` on PATH for local development builds. Release builds fetch a pinned slim Python runtime with `scripts/prepare-bundled-tools.sh`.
 
 ```sh
 SKIP_SWIFTLINT_BUILD_PHASE=YES \
@@ -59,12 +87,22 @@ python3 engine/shard_engine.py extract "<repack-folder>" "<output-folder>" --wor
 Run engine tests with:
 
 ```sh
-cd engine && python3 -m unittest discover -s tests -v
+cd engine && PORTER_TOOLS="$PWD/tools" python3 -m unittest discover -s tests -q
 ```
+
+### Making a release
+
+Releases use the self-signed `Shard Release Signing` identity in the maintainer login keychain:
+
+```sh
+./scripts/release.sh 0.1.0
+```
+
+The script prepares the slim bundled tools, builds Release, signs inside-out with the self-signed identity, verifies the signature, and writes `build/release/Shard-<version>-arm64.dmg` plus its SHA-256 file. Publish with `gh release create app-v<version> ...` and update `sherucon/homebrew-shard` with the new version and checksum.
 
 ## Known limits / next steps
 
-- Bundle a standalone Python runtime and `innoextract` (with its dylibs) into the app so it works on Macs without Homebrew.
+- Release builds bundle the slim Python runtime and `innoextract`; local Debug builds still fall back to Homebrew Python and `innoextract` when bundled tools have not been prepared.
 - The in-app extraction path has passed engine unit tests and live FitGirl tests on Sleeping Dogs and Hollow Knight: Silksong. Minecraft repacks that depend on WinRT text services still fail inside Wine; extraction itself completes.
 - FitGirl repacks only for now. DODI and other repackers can be added behind the probe/plan layer later.
 - Runtime downloads and updates continue to use the upstream Whisky runtime feed and GitHub releases, shown as ShardWine in the UI. The Sparkle app-updater was removed; Shard builds are distributed through [GitHub Releases](https://github.com/sherucon/Shard/releases).

@@ -8,4 +8,6 @@ The `engine/` directory includes code adapted from the Mac Game Porter project's
 
 The native helpers in `native/` are built from open-source components (FreeArc, SREP, and the Shard/Mac Game Porter `freearc-map`, `fa-filter`, and `clshost` sources). See `native/build.sh` and upstream project licenses before redistributing binaries.
 
+Release builds bundle a pruned CPython 3.13 standalone runtime (Python Software Foundation License 2.0), `innoextract` (zlib-style license), Boost libraries (Boost Software License 1.0), liblzma/xz (public domain), and zstd (BSD-style license). Their license texts are included in `engine/tools/licenses/` and copied into the app bundle and DMG; see `scripts/prepare-bundled-tools.sh` for the pinned runtime source and checksum.
+
 Apple's Game Porting Toolkit / D3DMetal and the WhiskyWine runtime are not covered by Shard's GPL license. They are used through Whisky's runtime integration and remain subject to their own terms; Shard does not bundle Apple's binaries.

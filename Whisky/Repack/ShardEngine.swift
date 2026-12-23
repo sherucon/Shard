@@ -168,6 +168,8 @@ enum ShardEngine {
         }
         env["PORTER_HOME"] = work.path
         env["PYTHONUNBUFFERED"] = "1"
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONNOUSERSITE"] = "1"
         if let wine = decoderWineRoot {
             env["PORTER_DECODER_WINE"] = wine.path
         }
