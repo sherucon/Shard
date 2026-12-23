@@ -103,44 +103,62 @@ codesign -dv --verbose=2 "$APP_PATH" 2>&1 | grep -E 'Identifier=|Signature=|Auth
 
 echo "==> Building DMG"
 STAGING="$BUILD_DIR/dmg"
-rm -rf "$STAGING"
-mkdir -p "$STAGING"
+MOUNT="$BUILD_DIR/dmg-mount"
+RW_DMG="$BUILD_DIR/Shard-${VERSION}-rw.dmg"
+rm -rf "$STAGING" "$MOUNT"
+mkdir -p "$STAGING/.background"
 ditto "$APP_PATH" "$STAGING/Shard.app"
 ln -s /Applications "$STAGING/Applications"
-cat > "$STAGING/Install Shard.txt" <<'EOF'
-Install Shard
-=============
+cp "$PROJECT_DIR/images/dmg-background.png" "$STAGING/.background/background.png"
+cp "$PROJECT_DIR/images/dmg-background@2x.png" "$STAGING/.background/background@2x.png"
+if [[ -f "$APP_PATH/Contents/Resources/Shard.icns" ]]; then
+    cp "$APP_PATH/Contents/Resources/Shard.icns" "$STAGING/.VolumeIcon.icns"
+fi
 
-1. Drag Shard.app into the Applications folder.
-2. The first time you open Shard, macOS Gatekeeper will block it because Shard is not notarized by Apple.
-3. Open System Settings > Privacy & Security, scroll to Security, and click "Open Anyway" next to Shard.
-4. Confirm and open Shard again.
-
-Smoother install options
-------------------------
-
-Terminal one-liner (installs to /Applications and skips Gatekeeper):
-
-  curl -fsSL https://raw.githubusercontent.com/sherucon/Shard/main/scripts/install.sh | bash
-
-Homebrew:
-
-  brew tap sherucon/shard
-  brew install --cask shard
-
-Shard requires Apple Silicon and macOS 15 or newer.
-The ShardWine runtime is downloaded on first setup.
-For source, issues, and release notes: https://github.com/sherucon/Shard
-EOF
-cp "$PROJECT_DIR/LICENSE" "$PROJECT_DIR/NOTICE.md" "$STAGING/"
-
-rm -f "$DMG_PATH"
+rm -f "$RW_DMG" "$DMG_PATH"
 hdiutil create \
     -volname "Shard" \
     -srcfolder "$STAGING" \
-    -ov -format UDZO \
-    "$DMG_PATH" >/dev/null
+    -ov -format UDRW -fs HFS+ \
+    "$RW_DMG" >/dev/null
 rm -rf "$STAGING"
+
+# If an older Shard disk image is still mounted, detach it before layout.
+if [[ -d /Volumes/Shard ]] && hdiutil info | grep -q '/Volumes/Shard'; then
+    hdiutil detach /Volumes/Shard -quiet >/dev/null 2>&1 || true
+fi
+
+hdiutil attach -readwrite -noverify -noautoopen "$RW_DMG" >/dev/null
+MOUNT="/Volumes/Shard"
+if command -v SetFile >/dev/null 2>&1; then
+    SetFile -a C "$MOUNT"
+fi
+
+osascript <<'APPLESCRIPT'
+tell application "Finder"
+    tell disk "Shard"
+        open
+        set current view of container window to icon view
+        set toolbar visible of container window to false
+        set statusbar visible of container window to false
+        set the bounds of container window to {200, 140, 860, 540}
+        set viewOptions to the icon view options of container window
+        set arrangement of viewOptions to not arranged
+        set icon size of viewOptions to 128
+        set background picture of viewOptions to file ".background:background.png"
+        set position of item "Shard.app" of container window to {165, 175}
+        set position of item "Applications" of container window to {495, 175}
+        update without registering applications
+        delay 1
+        close
+    end tell
+end tell
+APPLESCRIPT
+
+sync
+hdiutil detach "$MOUNT" -quiet
+hdiutil convert "$RW_DMG" -format UDZO -imagekey zlib-level=9 -o "$DMG_PATH" >/dev/null
+rm -f "$RW_DMG"
 
 (cd "$BUILD_DIR" && shasum -a 256 "$DMG_NAME" > "$DMG_NAME.sha256")
 
