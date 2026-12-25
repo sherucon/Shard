@@ -1,6 +1,6 @@
 # Shard
 
-Shard is a free, open-source macOS app that turns a local FitGirl repack folder into a finished, playable game in its own Mac bottle. It runs on Apple Silicon Macs with macOS 15 or newer, works only from files already on your Mac, and never runs the repack's setup.exe. The source lives at [sherucon/Shard](https://github.com/sherucon/Shard).
+Shard is a free, open-source macOS app that turns a local FitGirl repack folder into a finished, playable game in its own Mac bottle. It is built on Whisky, runs on Apple Silicon with macOS 15 or newer, and never runs the repack's setup.exe. [Website](https://shard.sherucon.me/) | [Releases](https://github.com/sherucon/Shard/releases) | [Homebrew tap](https://github.com/sherucon/homebrew-shard
 
 It is a fork of [Whisky](https://github.com/frankea/Whisky) (tag `app-v3.10.5`, GPL-3.0), which is itself the community fork of the archived Whisky project. Shard keeps Whisky's bottle management, Wine/GPTK runtime handling, settings, and launcher, and adds a repack import flow on top.
 
