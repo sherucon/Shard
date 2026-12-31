@@ -150,14 +150,43 @@ def split_4x4(method):
     raise SystemExit(f'cannot find inner method in {method}')
 
 
-def _tool_exists(unpack, token):
-    token = token.strip('"').strip("'").replace('\\', '/')
-    name = Path(token).name.lower()
-    try:
-        names = {p.name.lower() for p in Path(unpack).iterdir()}
-    except OSError:
-        return False
-    return name in names or (name + '.exe') in names
+def normalize_relpath(path):
+    p = str(path).strip().strip('"').strip("'").replace('\\', '/')
+    while p.startswith('./'):
+        p = p[2:]
+    return p.lstrip('/')
+
+
+def archive_file_paths(blocks):
+    """Relative file paths (normalized POSIX) supplied by mapped archive blocks."""
+    return {
+        normalize_relpath(f['path'])
+        for b in blocks for f in b.get('files', []) if not f.get('dir')
+    }
+
+
+def _tool_exists(unpack, token, extra_tools=None):
+    unpack = Path(unpack)
+    rel = normalize_relpath(token)
+    candidates = [rel] if rel.lower().endswith('.exe') else [rel, rel + '.exe']
+    extra = {normalize_relpath(p).lower() for p in (extra_tools or ())}
+    for cand in candidates:
+        try:
+            if (unpack / cand).is_file():
+                return True
+        except OSError:
+            pass
+        if cand.lower() in extra:
+            return True
+    # Older arc.ini files name the executable without its directory; keep that
+    # root-level fallback for commands found directly in the unpack folder.
+    if '/' not in rel:
+        try:
+            names = {p.name.lower() for p in unpack.iterdir()}
+        except OSError:
+            return False
+        return rel.lower() in names or (rel + '.exe').lower() in names
+    return False
 
 
 def _require_bundled_tool(path, method):
@@ -166,7 +195,7 @@ def _require_bundled_tool(path, method):
     return str(path)
 
 
-def plan_stage(method, unpack, ini):
+def plan_stage(method, unpack, ini, extra_tools=None):
     name, _, params = method.partition(':')
     lname = name.lower()
     if lname == 'srep':
@@ -175,7 +204,7 @@ def plan_stage(method, unpack, ini):
         return Stage(method, 'native', [tool, '-d', '-hash-', '-', '-'])
     if lname == '4x4':
         _, inner = split_4x4(method)
-        return Stage(method, '4x4', inner=plan_stage(inner, unpack, ini))
+        return Stage(method, '4x4', inner=plan_stage(inner, unpack, ini, extra_tools))
     if lname in ini and ini[lname].get('unpackcmd'):
         sec = ini[lname]
         cmd = sec['unpackcmd']
@@ -191,7 +220,7 @@ def plan_stage(method, unpack, ini):
         # this repack does not ship (e.g. oggre_dec.exe for mpzz while the
         # payload provides cls-mpzz.dll). Only trust an ini command whose
         # executable is actually present; otherwise fall through to CLS/native.
-        if first and _tool_exists(unpack, first):
+        if first and _tool_exists(unpack, first, extra_tools):
             if '<stdin>' in cmd or '<stdout>' in cmd:
                 argv = shlex.split(probe_cmd, posix=False)
                 if SEEKABLE_TOOLS.match(Path(argv[0]).name):
@@ -226,9 +255,9 @@ def plan_stage(method, unpack, ini):
     raise SystemExit(f'no decoder for method {method!r} (not in arc.ini, no cls-{lname}.dll, not a FreeArc built-in)')
 
 
-def plan_chain(chain, unpack, ini):
+def plan_chain(chain, unpack, ini, extra_tools=None):
     """FreeArc chains list encode order ('a+b+c'); decoding runs right to left."""
-    return [plan_stage(m.strip(), unpack, ini) for m in chain.split('+')][::-1]
+    return [plan_stage(m.strip(), unpack, ini, extra_tools) for m in chain.split('+')][::-1]
 
 
 def map_archive(archive):

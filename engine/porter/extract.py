@@ -236,6 +236,112 @@ class Extractor:
             fifo.unlink()
         log(f'{label}: {written / 1e9:.2f} GB in {time.time() - started:.0f}s')
 
+    # ---------- bootstrap decoder tools stored inside an archive ----------
+    @staticmethod
+    def _walk_stages(stages):
+        for stage in stages:
+            yield stage
+            if stage.inner is not None:
+                yield from Extractor._walk_stages([stage.inner])
+
+    def _needed_tools(self, blocks, extra_tools):
+        needed = set()
+        for block in blocks:
+            method = block.get('method')
+            if not method or block.get('compsize') == 0:
+                continue
+            stages = repack.plan_chain(method, self.unpack, self.ini, extra_tools=extra_tools)
+            for stage in self._walk_stages(stages):
+                if stage.kind == 'native' or not stage.cmd:
+                    continue
+                if not repack._tool_exists(self.unpack, stage.cmd[0]):
+                    needed.add(repack.normalize_relpath(stage.cmd[0]))
+        return needed
+
+    def _install_unpack_tools(self, blocks, needed):
+        files = [f for b in blocks for f in b.get('files', []) if not f.get('dir')]
+        if not files:
+            return
+        needed_lower = {repack.normalize_relpath(x).lower() for x in needed}
+        total = sum(f.get('size', 0) for f in files)
+        if total <= (256 << 20):
+            chosen = files
+        else:
+            tool_dirs = {
+                Path(repack.normalize_relpath(f['path'])).parent.as_posix().lower()
+                for f in files
+                if repack.normalize_relpath(f['path']).lower() in needed_lower
+            }
+            chosen = []
+            for f in files:
+                rel = repack.normalize_relpath(f['path'])
+                parent = Path(rel).parent.as_posix().lower()
+                if rel.lower() in needed_lower or (parent != '.' and parent in tool_dirs):
+                    chosen.append(f)
+        for f in chosen:
+            rel = repack.normalize_relpath(f['path'])
+            src = self.out / rel
+            if not src.is_file():
+                continue
+            dst = self.unpack / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+
+    def _bootstrap_order(self, planned):
+        all_files = set()
+        for _archive, blocks, _raw in planned:
+            all_files |= repack.archive_file_paths(blocks)
+        needed_by_archive = {}
+        for archive, blocks, _raw in planned:
+            needed = self._needed_tools(blocks, all_files)
+            if needed:
+                needed_by_archive[archive.name] = needed
+        if not needed_by_archive:
+            return planned, {}
+        file_sets = {
+            archive.name: {p.lower() for p in repack.archive_file_paths(blocks)}
+            for archive, blocks, _raw in planned
+        }
+        provider_needed = {}
+        for tools in needed_by_archive.values():
+            for tool in tools:
+                key = tool.lower()
+                providers = [
+                    item for item in planned
+                    if key in file_sets[item[0].name]
+                ]
+                if not providers:
+                    continue
+                provider = min(providers, key=lambda item: item[2])
+                provider_needed.setdefault(provider[0].name, set()).add(tool)
+        if not provider_needed:
+            return planned, {}
+        remaining = {item[0].name: item for item in planned if item[0].name in provider_needed}
+        selected = []
+        projected = set()
+        while remaining:
+            picked = None
+            for name in sorted(remaining):
+                item = remaining[name]
+                try:
+                    for block in item[1]:
+                        if block.get('method') and block.get('compsize') != 0:
+                            repack.plan_chain(block['method'], self.unpack, self.ini,
+                                              extra_tools=projected)
+                except (Exception, SystemExit):
+                    continue
+                picked = item
+                break
+            if picked is None:
+                raise SystemExit('cannot bootstrap decoder tools from archives: '
+                                 + ', '.join(sorted(remaining)))
+            archive, blocks, _raw = picked
+            selected.append(picked)
+            remaining.pop(archive.name)
+            projected |= {p.lower() for p in repack.archive_file_paths(blocks)}
+        ordered = selected + [item for item in planned if item[0].name not in provider_needed]
+        return ordered, provider_needed
+
     # ---------- nested FitGirl .fgpack archives ----------
     def unpack_embedded_archives(self, overall_total=0):
         """Unpack FreeArc archives stored as *.fgpack inside the extracted game tree.
@@ -303,8 +409,12 @@ class Extractor:
                     f['size'] for b in blocks for f in b['files'] if not f['dir']
                 )
                 planned.append((archive, blocks, raw))
+            planned, provider_needed = self._bootstrap_order(planned)
             overall_total = sum(raw for _, _, raw in planned)
             overall_done = 0
+            for archive, blocks, _raw in planned:
+                if archive.name in done and archive.name in provider_needed:
+                    self._install_unpack_tools(blocks, provider_needed[archive.name])
             for n, (archive, blocks, archive_raw) in enumerate(planned, 1):
                 self.update(archive=archive.name, archive_index=n, archive_count=len(planned),
                             overall_done=overall_done, overall_total=overall_total)
@@ -340,6 +450,9 @@ class Extractor:
                                 archive=archive.name, archive_index=n, archive_count=len(planned))
                 done.append(archive.name)
                 state_file.write_text(json.dumps(done))
+                if archive.name in provider_needed:
+                    self._install_unpack_tools(blocks, provider_needed[archive.name])
+                    log(f'{archive.name}: installed decoder tools for remaining archives')
             self.update(phase='verifying extracted files', file='',
                         overall_done=overall_total, overall_total=overall_total,
                         archive=archives[-1].name if archives else '',

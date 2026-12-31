@@ -622,6 +622,41 @@ def verify_fitgirl_files(outdir, source, skip, payload_root, work, log, status_f
     if not manifests:
         log('no FitGirl MD5 manifest found; skipping final hash verification')
         return 0
+    # Some repacks extract archive members at the install root while the
+    # manifest expects them one folder down (for example game/anim.rpf).
+    # Move those root files before hashing so external volumes are not forced
+    # to duplicate multi-GB data and the root stays clean.
+    entries = []
+    target_paths = set()
+    for manifest in manifests:
+        for raw in manifest.read_text(encoding='utf-8', errors='replace').splitlines():
+            m = MD5_LINE.match(raw.strip())
+            if not m:
+                continue
+            rel = m.group(2).replace('\\', '/')
+            logical = Path(os.path.normpath(str(manifest.parent / rel)))
+            try:
+                rel_under = logical.relative_to(out)
+            except ValueError:
+                continue
+            entries.append((manifest, rel, rel_under))
+            target_paths.add(rel_under.as_posix().lower())
+    for manifest, rel, rel_under in entries:
+        if len(rel_under.parts) < 2:
+            continue
+        if _resolve_ci(out, rel_under.as_posix()) is not None:
+            continue
+        root_rel = Path(*rel_under.parts[1:]).as_posix()
+        if root_rel.lower() in target_paths:
+            continue
+        root_source = _resolve_ci(out, root_rel)
+        if root_source is None or not root_source.is_file():
+            continue
+        dest = out / rel_under
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(root_source), str(dest))
+        _prune_empty_dirs(root_source.parent, out)
+        log(f'moved {Path(root_rel)} -> {rel_under}')
     required_tops = _required_tops(source, skip)
     # Top-level names that appear in any manifest, used to distinguish shared
     # staging files at the game root from files already inside an edition dir.

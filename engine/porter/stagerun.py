@@ -29,14 +29,31 @@ def wine_env():
 
 
 def resolve_exe(name):
-    """Map an arc.ini program token to C:\\unpack\\<file> (case-insensitive, optional .exe)."""
+    """Map an arc.ini program token to C:\\unpack\\<path> (case-insensitive, optional .exe)."""
     unpack = Path(os.environ['PORTER_UNPACK'])
-    name = name.strip('"')
-    lower = {p.name.lower(): p.name for p in unpack.iterdir()}
+    name = name.strip('"').strip("'").replace('\\', '/')
     for cand in (name, name + '.exe'):
-        if cand.lower() in lower:
-            return 'C:\\unpack\\' + lower[cand.lower()]
-    raise SystemExit(f'decoder {name} not found in the repack payload')
+        cur = unpack
+        found = True
+        for part in cand.split('/'):
+            if part in ('', '.'):
+                continue
+            match = None
+            try:
+                for child in cur.iterdir():
+                    if child.name.lower() == part.lower():
+                        match = child
+                        break
+            except OSError:
+                match = None
+            if match is None:
+                found = False
+                break
+            cur = match
+        if found and cur.is_file():
+            rel = cur.relative_to(unpack).as_posix().replace('/', '\\')
+            return 'C:\\unpack\\' + rel
+    raise SystemExit(f'decoder {name} not found in the repack unpack directory')
 
 
 def argv_for(stage, subst=None):

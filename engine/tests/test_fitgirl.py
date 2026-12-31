@@ -208,6 +208,40 @@ class FitGirlBuilderAndVerifyTests(unittest.TestCase):
             self.assertEqual((out / 'DE' / 'Animation.bix').read_bytes(), data)
             self.assertFalse((out / 'Animation.bix').exists())
 
+    def test_verify_relocates_root_archives_under_game_prefix(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / 'install'
+            (out / '_Redist').mkdir(parents=True)
+            (out / 'game').mkdir()
+            (out / 'Data').mkdir()
+            files = {
+                'anim.rpf': b'animation data',
+                'data/ttdb/a.ttpf': b'texture data',
+                'Data/runners.json': b'{}',
+                'AmericasLauncher.exe': b'launcher',
+            }
+            lines = []
+            for rel, data in files.items():
+                p = out / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(data)
+                target = 'game/' + rel if rel.startswith(('anim.rpf', 'data/')) else rel
+                lines.append(f'{hashlib.md5(data).hexdigest()} *..\\{target.replace("/", "\\\\")}')
+            (out / '_Redist' / 'fitgirl.md5').write_text('\n'.join(lines) + '\n')
+            work = root / 'work'
+            work.mkdir()
+            verified = fitgirl.verify_fitgirl_files(out, None, None, None, work, lambda m: None)
+            self.assertEqual(verified, 4)
+            self.assertFalse((out / 'anim.rpf').exists())
+            self.assertEqual((out / 'game' / 'anim.rpf').read_bytes(), files['anim.rpf'])
+            self.assertEqual((out / 'game' / 'data' / 'ttdb' / 'a.ttpf').read_bytes(),
+                             files['data/ttdb/a.ttpf'])
+            self.assertFalse((out / 'data' / 'ttdb').exists())
+            self.assertTrue((out / 'Data' / 'runners.json').exists())
+            self.assertTrue((out / 'AmericasLauncher.exe').exists())
+
     def test_find_game_executable_skips_helpers(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)

@@ -116,6 +116,7 @@ def probe(source, work):
     methods = set()
     manifests = set()
     archive_blocks = {}
+    archive_files = set()
     for archive in archives:
         info = {
             'name': archive.name,
@@ -132,6 +133,7 @@ def probe(source, work):
             result['archives'].append(info)
             continue
         archive_blocks[archive] = blocks
+        archive_files |= repack.archive_file_paths(blocks)
         block_methods = set()
         for block in blocks:
             info['blocks'] += 1
@@ -225,7 +227,8 @@ def probe(source, work):
                 if not block.get('method'):
                     continue
                 try:
-                    repack.plan_chain(block['method'], payload_tmp, ini)
+                    repack.plan_chain(block['method'], payload_tmp, ini,
+                                      extra_tools=archive_files)
                 except (Exception, SystemExit) as exc:
                     result['errors'].append(
                         f'{archive.name} block {i}: cannot decode {block["method"]}: {exc}'
