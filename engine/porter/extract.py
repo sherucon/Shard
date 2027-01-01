@@ -33,7 +33,7 @@ def _safe_join(root, rel):
 
 
 class Extractor:
-    def __init__(self, source, workdir, outdir, status_path=None):
+    def __init__(self, source, workdir, outdir, status_path=None, delete_archives=False):
         self.source = Path(source)
         self.work = Path(workdir)
         self.out = Path(outdir)
@@ -43,6 +43,13 @@ class Extractor:
         self.status_path = Path(status_path) if status_path else self.work / 'status.json'
         self.status = {}
         self.status_lock = threading.Lock()
+        # archive name -> block list, filled by run() so later checks never re-read a part
+        self.archive_blocks = {}
+        # opt-in: delete each repack part once its files are on disk
+        self.delete_archives = delete_archives
+        self.deleted = []
+        # predicate(name) for manifest-listed parts that may be absent (optional downloads)
+        self.allowed_missing = None
         for d in (self.tmp, self.logs, self.out):
             d.mkdir(parents=True, exist_ok=True)
 
@@ -410,6 +417,9 @@ class Extractor:
                 )
                 planned.append((archive, blocks, raw))
             planned, provider_needed = self._bootstrap_order(planned)
+            self.archive_blocks = {archive.name: blocks for archive, blocks, _raw in planned}
+            if self.delete_archives:
+                self._check_parts([archive for archive, _blocks, _raw in planned])
             overall_total = sum(raw for _, _, raw in planned)
             overall_done = 0
             for archive, blocks, _raw in planned:
@@ -453,23 +463,61 @@ class Extractor:
                 if archive.name in provider_needed:
                     self._install_unpack_tools(blocks, provider_needed[archive.name])
                     log(f'{archive.name}: installed decoder tools for remaining archives')
+                if self.delete_archives:
+                    self._delete_archive(archive, blocks)
             self.update(phase='verifying extracted files', file='',
                         overall_done=overall_total, overall_total=overall_total,
                         archive=archives[-1].name if archives else '',
                         archive_index=len(archives), archive_count=len(planned))
-            self.verify(archives)
+            self.verify(archives, self.archive_blocks)
             self.unpack_embedded_archives(overall_total=overall_total)
             if after_extract is not None:
                 after_extract(self)
         finally:
             self.shutdown()
 
-    def verify(self, archives=None):
+    # ---------- deleting parts as they are extracted ----------
+    def _check_parts(self, archives):
+        """Hash every part against fitgirl-bins.md5 before any part is deleted."""
+        def progress(name, done, total):
+            self.update(phase='checking repack parts', archive=name, file='',
+                        written=done, total=total)
+
+        log('checking repack parts against fitgirl-bins.md5 before deleting any')
+        if repack.verify_part_hashes(self.source, archives, progress=progress,
+                                     allowed_missing=self.allowed_missing):
+            log(f'checked {len(archives)} repack part(s)')
+        else:
+            log('warning: no fitgirl-bins.md5 found; parts will be deleted without an MD5 check')
+
+    def _delete_archive(self, archive, blocks):
+        """Delete one extracted part, but only when every file it lists is on disk in full."""
+        for block in blocks:
+            for f in block['files']:
+                if f['dir']:
+                    continue
+                p = _safe_join(self.out, f['path'])
+                if not p.is_file() or p.stat().st_size != f['size']:
+                    raise SystemExit(
+                        f'{archive.name}: {f["path"]} is missing or the wrong size; part not deleted')
+        try:
+            archive.unlink()
+        except OSError as exc:
+            log(f'{archive.name}: could not delete after extraction ({exc}); leaving it in place')
+            return
+        self.deleted.append(archive.name)
+        log(f'{archive.name}: deleted after extraction')
+
+    def verify(self, archives=None, blocks_by_name=None):
         bad, count, total = [], 0, 0
         if archives is None:
             archives = repack.find_archives(self.source)
+        blocks_by_name = blocks_by_name or {}
         for archive in archives:
-            for block in repack.map_archive(archive):
+            blocks = blocks_by_name.get(Path(archive).name)
+            if blocks is None:
+                blocks = repack.map_archive(archive)
+            for block in blocks:
                 for f in block['files']:
                     if f['dir']:
                         continue

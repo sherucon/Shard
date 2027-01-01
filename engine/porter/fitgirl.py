@@ -521,8 +521,20 @@ def run_builders(outdir, env, work, payload_root, log, status_fn=None):
 
 
 # ---------- final MD5 verification ----------
-def _required_tops(source, skip):
-    """Top-level names present because required repack parts were extracted."""
+def _required_tops(source, skip, archive_files=None):
+    """Top-level names present because required repack parts were extracted.
+
+    ``archive_files`` is the list of relative paths the extracted parts
+    supplied. When given it is used instead of re-reading the parts, which may
+    already have been deleted.
+    """
+    if archive_files is not None:
+        tops = set()
+        for raw in archive_files:
+            path = str(raw).replace('\\', '/').lstrip('/')
+            if path:
+                tops.add(path.split('/')[0].lower())
+        return tops
     if source is None:
         return None
     tops = set()
@@ -616,7 +628,8 @@ def _prune_empty_dirs(path, stop):
         cur = cur.parent
 
 
-def verify_fitgirl_files(outdir, source, skip, payload_root, work, log, status_fn=None):
+def verify_fitgirl_files(outdir, source, skip, payload_root, work, log, status_fn=None,
+                         archive_files=None):
     out = Path(outdir).resolve()
     manifests = find_md5_manifests(out)
     if not manifests:
@@ -657,7 +670,7 @@ def verify_fitgirl_files(outdir, source, skip, payload_root, work, log, status_f
         shutil.move(str(root_source), str(dest))
         _prune_empty_dirs(root_source.parent, out)
         log(f'moved {Path(root_rel)} -> {rel_under}')
-    required_tops = _required_tops(source, skip)
+    required_tops = _required_tops(source, skip, archive_files)
     # Top-level names that appear in any manifest, used to distinguish shared
     # staging files at the game root from files already inside an edition dir.
     target_tops = set()
@@ -868,7 +881,8 @@ def find_game_executable(outdir):
 
 
 # ---------- top-level orchestration ----------
-def postprocess(outdir, env, work, log, status_fn=None, source=None, skip=None, payload_root=None):
+def postprocess(outdir, env, work, log, status_fn=None, source=None, skip=None, payload_root=None,
+                archive_files=None):
     """Run every FitGirl post-extraction step and verify the finished install.
 
     Returns True when any installer-specific step ran.
@@ -902,7 +916,8 @@ def postprocess(outdir, env, work, log, status_fn=None, source=None, skip=None, 
                 log(f'{script.name}: exited {code} (optional restore; continuing)')
         did = did or bool(restores)
 
-    verify_fitgirl_files(out, source, skip, payload_root, work, log, status_fn)
+    verify_fitgirl_files(out, source, skip, payload_root, work, log, status_fn,
+                         archive_files=archive_files)
     if status_fn:
         status_fn(phase='cleaning FitGirl staging folders')
     shutil.rmtree(out / 'work', ignore_errors=True)

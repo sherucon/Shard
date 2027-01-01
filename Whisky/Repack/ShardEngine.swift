@@ -34,6 +34,8 @@ struct ShardProbeReport: Decodable, Sendable {
     let archiveCount: Int?
     let totalArchiveBytes: Int64?
     let totalUncompressedBytes: Int64?
+    /// Peak free space needed when each part is deleted right after it is extracted.
+    let peakBytesDeletingParts: Int64?
     let fileCount: Int?
     let methods: [String]?
     let payload: ShardPayloadInfo?

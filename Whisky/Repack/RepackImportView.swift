@@ -7,6 +7,7 @@ struct RepackImportView: View {
     var initialFolder: URL?
     var onOpenBottle: (URL) -> Void = { _ in }
     @State private var handledInitialFolder = false
+    @AppStorage(RepackImportModel.deleteArchivesDefaultsKey) private var deletesArchives = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -163,15 +164,27 @@ struct RepackImportView: View {
                 }
                 .padding(.top, 14)
 
-                Label {
-                    Text("Shard creates a new Shard bottle for this game at the destination and extracts the game into it. The repack folder is left untouched.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                } icon: {
-                    Image(systemName: "info.circle")
-                        .foregroundStyle(.secondary)
+                if deletesArchives {
+                    Label {
+                        Text("Shard creates a new Shard bottle for this game at the destination and extracts the game into it. Each repack part is deleted as soon as it has been extracted. You can turn this off in Settings.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                    }
+                    .padding(.top, 14)
+                } else {
+                    Label {
+                        Text("Shard creates a new Shard bottle for this game at the destination and extracts the game into it. The repack folder is left untouched.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    } icon: {
+                        Image(systemName: "info.circle")
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.top, 14)
                 }
-                .padding(.top, 14)
             }
         }
     }
@@ -326,9 +339,12 @@ struct RepackImportView: View {
     }
 
     private var destinationDetail: String {
-        let needed = model.report?.totalUncompressedBytes ?? 0
+        let needed = model.requiredBytes + RepackImportModel.freeSpaceMarginBytes
         let free = model.destinationFreeBytes ?? 0
-        var text = "Needs about \(formatBytes(needed)) extracted; destination has \(formatBytes(free)) free."
+        var text = "Needs up to about \(formatBytes(needed)) free (estimate); destination has \(formatBytes(free)) free."
+        if model.usesPeakSpaceEstimate {
+            text += " Lower because repack parts are deleted as they are extracted."
+        }
         if !model.hasEnoughSpace {
             text += " Not enough free space."
         }

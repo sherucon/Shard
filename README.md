@@ -50,6 +50,7 @@ Shard is free software under the GNU General Public License v3.0. See `LICENSE`.
   - Post-extraction FitGirl `build*.bat` and `mover.bat` steps run under Wine in the same extraction folder, with the `fitgirl2-path` placeholder rewritten, network/sleep lines stripped, and destructive commands rejected. Missing optional files moved by `mover.bat` (for selective-download packs not provided) log a warning instead of failing the whole install.
   - Live extraction log, elapsed time and last-engine-update age in the progress screen, plus **Cancel Extraction**, which signals the engine, kills decoder processes, and removes the partial bottle and temporary work directory.
   - Raw extraction is checked against archive file sizes; FitGirl staging folders are removed after post-processing.
+  - Optional **Delete repack parts after extracting them** setting (off by default) for disks that cannot hold the repack and the game together: Shard checks every part against `fitgirl-bins.md5`, then deletes each part once it has been extracted. The review screen shows the estimated maximum free space needed. A failed or cancelled import cannot be resumed once parts are deleted.
   - The lolly/lollypop CLS family uses its standalone `cls-*_x64.exe` codec in file mode; the x86 CLS wrapper DLLs deadlock under Wine.
   - Stale generic `arc.ini` entries that name a tool the payload does not ship fall back to the matching `cls-<method>.dll` or native decoder instead of failing mid-extraction.
 

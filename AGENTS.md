@@ -356,7 +356,7 @@ The full committed diff is available with `git diff db800ed..HEAD`; the summary 
 
 ### Engine contract
 
-`ShardEngine` launches `python3 engine/shard_engine.py probe <repack> --work <work>` or `extract <repack> <output> --work <work> --jobs 4 [--skip part1,part2]`.
+`ShardEngine` launches `python3 engine/shard_engine.py probe <repack> --work <work>` or `extract <repack> <output> --work <work> --jobs 4 [--skip part1,part2] [--delete-archives]`.
 The app looks for the bundled engine at `Contents/Resources/ShardEngine` or `SHARD_ENGINE_DIR`.
 Python is resolved from `engine/tools/python/bin/python3` first, then `/opt/homebrew/bin/python3`, `/usr/local/bin/python3`, and `/usr/bin/python3`.
 Human-readable logs go to stderr with a `[shard-engine]` prefix.
@@ -378,6 +378,7 @@ The engine runs its own decoder Wine prefix under the work directory and never r
 - Extracts and reads `setup.exe` with `innoextract -s -d` into the probe work directory during probing to inspect payload tools and `arc.ini`.
 - Reports expected `build*.bat`, `mover.bat`, `fitgirl*.txt`, and `restore*.bat` scripts and payload app files.
 - Preflights every selected archive's method chain against the payload's actual decoders using `repack.plan_chain`; unsupported methods become probe errors instead of mid-extraction failures.
+- Reports `peak_bytes_deleting_parts` (`repack.peak_extra_bytes`): the peak free space the extracted files need when each part is deleted right after it is extracted, taking parts in listed order.
 - Writes a JSON report with `ok`, `suggested_name`, `archives`, sizes, methods, `payload`, `scripts_expected`, `md5_manifests`, `part_manifest`, `parts`, `missing_required`, `missing_optional`, `warnings`, and `errors`.
 
 ### Extraction pipeline
@@ -388,6 +389,8 @@ The engine runs its own decoder Wine prefix under the work directory and never r
 - A block is mapped into a decoder chain by `plan_chain` in reverse encode order, then streams from the archive offset and compressed size through the stage pipeline into output paths.
 - Each stage writes its stderr to `<work>/logs/<label>.seg<segment>.<stage>.<method>.log`.
 - The extractor writes each file while checking the exact expected size and errors if a stream ends early or produces extra bytes.
+- `Extractor.run()` keeps every archive's block list in `Extractor.archive_blocks`; `Extractor.verify()` and `fitgirl._required_tops()` (through `postprocess(archive_files=...)`) use those lists instead of re-reading the parts, because the parts may already be deleted.
+- With `--delete-archives` (the opt-in `shardDeleteArchivesAfterExtract` setting), the engine first hashes every selected part against `fitgirl-bins.md5` (`repack.verify_part_hashes`, status phase `checking repack parts`) and stops before deleting anything if a part is wrong or unlisted, if the manifest exists but cannot be read, or if the manifest lists a non-optional part that is missing from the folder (for example one deleted by an earlier run); only a truly absent manifest logs a warning and continues. After a cancelled or failed import with the setting on, the app's Back to Repack re-probes the folder so missing parts block Start. Each part is then deleted once all the files it lists are on disk at the expected size (`Extractor._delete_archive`); a part that cannot be deleted is logged and left. Skipped optional parts, `setup.exe`, and the `MD5` folder are never touched. Deleted names are returned as `deleted_archives`.
 - After extraction, `Extractor.verify()` checks that every non-directory archive entry exists with the expected size before declaring verification complete.
 - `Extractor.unpack_embedded_archives()` finds FreeArc `.fgpack` files inside the extracted tree, unpacks them in place, verifies every listed output's size, and removes the wrapper; it repeats up to five passes for nested wrappers.
 - `fitgirl.postprocess()` runs after raw extraction and nested archive unpacking; its final status phases are surfaced in the app as post-processing, verifying, and cleaning steps.
@@ -442,6 +445,9 @@ Always verify cleanup does not leave a partial bottle registered in `~/Library/C
 
 - Release builds bundle a pruned Python 3.13.18 runtime and `innoextract` plus dylibs; local Debug builds fall back to Homebrew Python and `innoextract` when `scripts/prepare-bundled-tools.sh` has not populated `engine/tools/`.
 - The engine does not execute `_Redist` redistributables or replicate FitGirl installer registry entries and Start Menu/Desktop shortcuts.
+- An import that fails or is cancelled after parts were deleted cannot be resumed: the parts are gone and cancel still removes the partial bottle. The Settings warning says so; there is no resume path.
+- The app's free-space check needs the estimate plus 10 GB (`RepackImportModel.freeSpaceMarginBytes`) because the engine stops when under 8 GB is free (`MIN_FREE_GB`). The lower peak estimate is used only when the setting is on and the repack is on the destination's volume.
+- The free-space estimates count only extracted files. The native `srep` decoder can also write a scratch file (`srep-virtual-memory.tmp` in the decoder prefix's `drive_c/unpack`) while a part is being decoded; it removes the file when it exits. On a 224 GB repack this reached about 17 GB and 21 GB on two parts, which can push free space under `MIN_FREE_GB` even when the estimate passed. Its size is not known from the archive map, so it is not in the estimate yet.
 - Optional selective-download parts are skipped via `--skip`, and missing optional mover files log warnings, but live optional LE installs have not been fully tested.
 - FitGirl is supported only; DODI and other repackers need new probe/planning work.
 - Some GameDB entries were inherited from upstream and may carry upstream-specific assumptions or references.
