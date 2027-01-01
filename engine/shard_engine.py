@@ -99,6 +99,7 @@ def probe(source, work):
         'missing_optional': [],
         'warnings': [],
         'errors': [],
+        'deleted_parts_missing': [],
     }
     if not source.is_dir():
         result['errors'].append('Choose the repack folder that contains setup.exe and the .bin files.')
@@ -106,6 +107,11 @@ def probe(source, work):
     setup = source / 'setup.exe'
     if not setup.is_file():
         result['errors'].append('No setup.exe found in the selected folder. Shard currently supports FitGirl repacks only.')
+        return result
+    gone = repack.missing_deleted_parts(source)
+    if gone:
+        result['deleted_parts_missing'] = gone
+        result['errors'].append(repack.deleted_parts_error(gone))
         return result
     archives = repack.find_archives(source)
     if not archives:

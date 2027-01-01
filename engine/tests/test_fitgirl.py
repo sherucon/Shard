@@ -292,5 +292,31 @@ class ShardEngineHelpersTests(unittest.TestCase):
             self.assertTrue(shard_engine.is_optional_part(parts[2]))
 
 
+
+class ProbeDeletedPartsTests(unittest.TestCase):
+    def test_probe_rejects_a_repack_with_deleted_parts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'src'
+            src.mkdir()
+            (src / 'setup.exe').write_bytes(b'setup')
+            (src / '.shard_parts_deleted').write_text('fg-01.bin\n')
+            result = shard_engine.probe(src, Path(tmp) / 'work')
+            self.assertFalse(result['ok'])
+            self.assertEqual(result['deleted_parts_missing'], ['fg-01.bin'])
+            self.assertIn('fg-01.bin', result['errors'][0])
+            self.assertIn('deleted', result['errors'][0])
+
+    def test_probe_ignores_a_marker_whose_parts_are_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'src'
+            src.mkdir()
+            (src / 'setup.exe').write_bytes(b'setup')
+            (src / 'fg-01.bin').write_bytes(b'not an archive')
+            (src / '.shard_parts_deleted').write_text('fg-01.bin\n')
+            result = shard_engine.probe(src, Path(tmp) / 'work')
+            self.assertEqual(result['deleted_parts_missing'], [])
+            self.assertNotIn('deleted', result['errors'][0])
+
+
 if __name__ == '__main__':
     unittest.main()
