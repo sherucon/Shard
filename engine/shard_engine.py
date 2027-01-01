@@ -163,6 +163,8 @@ def probe(source, work):
 
     result['methods'] = sorted(methods)
     result['md5_manifests'] = sorted(manifests)
+    result['peak_bytes_deleting_parts'] = repack.peak_extra_bytes(
+        [(a['bytes'], a['raw_bytes']) for a in result['archives']])
     result['scripts_expected'] = sorted(set(result['scripts_expected']))
 
     manifest_name, expected_parts = read_part_manifest(source)
@@ -252,7 +254,7 @@ def write_status(path, **fields):
     os.replace(tmp, path)
 
 
-def extract(source, outdir, work, jobs, skip=None):
+def extract(source, outdir, work, jobs, skip=None, delete_archives=False):
     source = Path(source).expanduser().resolve()
     outdir = Path(outdir).expanduser().resolve()
     work = Path(work).expanduser().resolve()
@@ -268,13 +270,16 @@ def extract(source, outdir, work, jobs, skip=None):
         'work': str(work),
         'postprocessed': False,
         'skipped': sorted(skip),
+        'deleted_archives': [],
         'seconds': 0,
     }
     started = time.time()
     write_status(status_path, phase='preparing', source=str(source), output=str(outdir))
     log(f'Shard engine: extracting {source.name} -> {outdir}')
 
-    extractor = Extractor(source, work, outdir, status_path=status_path)
+    extractor = Extractor(source, work, outdir, status_path=status_path,
+                          delete_archives=delete_archives)
+    extractor.allowed_missing = is_optional_part
     try:
         extractor.update(phase='preparing decoder payload')
 
@@ -282,9 +287,15 @@ def extract(source, outdir, work, jobs, skip=None):
             def status_fn(**kw):
                 kw.setdefault('seconds', int(time.time() - started))
                 ex.update(**kw)
+            # File lists gathered before extraction; the parts themselves may be gone by now.
+            archive_files = {
+                f['path'] for blocks in ex.archive_blocks.values()
+                for b in blocks for f in b.get('files', []) if f.get('path')
+            }
             result['postprocessed'] = fitgirl.postprocess(
                 ex.out, ex.env, ex.work, log, status_fn=status_fn,
-                source=ex.source, skip=skip, payload_root=getattr(ex, 'payload_root', None)
+                source=ex.source, skip=skip, payload_root=getattr(ex, 'payload_root', None),
+                archive_files=archive_files,
             )
 
         extractor.run(after_extract=after_extract, skip=skip)
@@ -298,6 +309,7 @@ def extract(source, outdir, work, jobs, skip=None):
         result['seconds'] = int(time.time() - started)
         write_status(status_path, phase='error', error=str(exc), seconds=result['seconds'])
         log(f'Shard engine error: {exc}')
+    result['deleted_archives'] = list(extractor.deleted)
     return result
 
 
@@ -333,6 +345,8 @@ def main():
     e.add_argument('--work', required=True)
     e.add_argument('--jobs', type=int, default=4)
     e.add_argument('--skip', default='', help='comma-separated archive names to skip (deselected optional parts)')
+    e.add_argument('--delete-archives', action='store_true',
+                   help='check every part against fitgirl-bins.md5, then delete each part once it is extracted')
     a = ap.parse_args()
 
     if a.cmd == 'probe':
@@ -342,7 +356,8 @@ def main():
     if a.cmd == 'extract':
         install_cancel_handlers()
         skip = [name for name in a.skip.split(',') if name.strip()]
-        res = extract(a.source, a.output, a.work, a.jobs, skip=skip)
+        res = extract(a.source, a.output, a.work, a.jobs, skip=skip,
+                      delete_archives=a.delete_archives)
         emit_result(res)
         sys.exit(0 if res['ok'] else 1)
 

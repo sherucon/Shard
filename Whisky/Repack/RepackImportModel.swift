@@ -17,6 +17,11 @@ final class RepackImportModel: ObservableObject {
         case failed
     }
 
+    /// UserDefaults key for the opt-in "delete repack parts after extracting them" setting.
+    nonisolated static let deleteArchivesDefaultsKey = "shardDeleteArchivesAfterExtract"
+    /// The engine stops when less than 8 GB is free (MIN_FREE_GB), so keep headroom above that.
+    static let freeSpaceMarginBytes: Int64 = 10 << 30
+
     @Published var stage: Stage = .chooseFolder
     @Published var selectedFolder: URL?
     @Published var report: ShardProbeReport?
@@ -78,11 +83,41 @@ final class RepackImportModel: ObservableObject {
         return (attrs?[.systemFreeSize] as? NSNumber)?.int64Value
     }
 
+    /// Whether each repack part is deleted once it has been extracted (opt-in setting).
+    var deletesArchives: Bool {
+        UserDefaults.standard.bool(forKey: Self.deleteArchivesDefaultsKey)
+    }
+
+    /// Deleting parts only frees room for the game when both are on the same volume.
+    var sourceSharesDestinationVolume: Bool {
+        guard let source = selectedFolder else { return false }
+        func volume(_ url: URL) -> NSObject? {
+            (try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.volumeIdentifierKey]))?
+                .volumeIdentifier as? NSObject
+        }
+        guard let sourceVolume = volume(source),
+              let destinationVolume = volume(nearestExisting(destination)) else { return false }
+        return sourceVolume.isEqual(destinationVolume)
+    }
+
+    /// Whether the lower, delete-as-you-go space estimate applies to this import.
+    var usesPeakSpaceEstimate: Bool {
+        deletesArchives && sourceSharesDestinationVolume && (report?.peakBytesDeletingParts ?? 0) > 0
+    }
+
+    /// Estimated maximum free space the extracted files need during this import.
+    var requiredBytes: Int64 {
+        if usesPeakSpaceEstimate, let peak = report?.peakBytesDeletingParts {
+            return peak
+        }
+        return report?.totalUncompressedBytes ?? 0
+    }
+
     var hasEnoughSpace: Bool {
-        guard let needed = report?.totalUncompressedBytes, needed > 0,
-              let free = destinationFreeBytes else { return true }
+        let needed = requiredBytes
+        guard needed > 0, let free = destinationFreeBytes else { return true }
         // Repack extraction briefly needs the game plus staging files.
-        return free > needed + (2 << 30)
+        return free > needed + Self.freeSpaceMarginBytes
     }
 
     private func nearestExisting(_ url: URL) -> URL {
@@ -250,6 +285,9 @@ final class RepackImportModel: ObservableObject {
         if !skip.isEmpty {
             arguments.append(contentsOf: ["--skip", skip.joined(separator: ",")])
         }
+        if deletesArchives {
+            arguments.append("--delete-archives")
+        }
         process.arguments = arguments
         process.environment = ShardEngine.environment(work: work)
         process.currentDirectoryURL = engine
@@ -351,6 +389,14 @@ final class RepackImportModel: ObservableObject {
             progressFraction = nil
             overallFraction = 1
             overallLabel = "Extraction complete — cleaning up"
+            return
+        }
+        if phase.hasPrefix("checking repack parts") {
+            let archive = status.archive ?? ""
+            progressText = archive.isEmpty ? "Checking repack parts…" : "Checking \(archive)…"
+            progressFraction = status.fraction
+            overallFraction = 0
+            overallLabel = "Checking repack parts before extraction"
             return
         }
         if phase.hasPrefix("preparing") {
@@ -499,6 +545,12 @@ final class RepackImportModel: ObservableObject {
         createdBottleURL = nil
         currentBottle = nil
         isCancelling = false
+        if deletesArchives, let folder = selectedFolder {
+            // Parts may have been deleted by the run that just ended; the old report would
+            // still say they are all present and let a doomed import delete the rest.
+            probeFolder(folder)
+            return
+        }
         stage = .review
     }
 

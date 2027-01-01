@@ -28,6 +28,23 @@ struct SettingsView: View {
     @AppStorage(Telemetry.consentDefaultsKey) private var telemetryConsentRaw: String = Telemetry.ConsentState
         .undecided.rawValue
 
+    @AppStorage(RepackImportModel.deleteArchivesDefaultsKey) private var deleteRepackParts = false
+    @State private var showDeletePartsWarning = false
+
+    /// Turning the setting on goes through a warning first; turning it off is immediate.
+    private var deleteRepackPartsToggle: Binding<Bool> {
+        Binding(
+            get: { deleteRepackParts },
+            set: { newValue in
+                if newValue {
+                    showDeletePartsWarning = true
+                } else {
+                    deleteRepackParts = false
+                }
+            }
+        )
+    }
+
     /// Mirrors the setup-flow opt-in; writing records the explicit choice.
     private var telemetryOptIn: Binding<Bool> {
         Binding(
@@ -68,6 +85,12 @@ struct SettingsView: View {
                     }
                 }
             }
+            Section("settings.repack") {
+                Toggle(isOn: deleteRepackPartsToggle) {
+                    Text("settings.toggle.deleteParts")
+                    Text("settings.toggle.deleteParts.caption")
+                }
+            }
             Section("settings.updates") {
                 Toggle("settings.toggle.whiskywine.updates", isOn: $checkWhiskyWineUpdates)
             }
@@ -79,6 +102,14 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .alert("settings.deleteParts.alert.title", isPresented: $showDeletePartsWarning) {
+            Button("settings.deleteParts.alert.confirm", role: .destructive) {
+                deleteRepackParts = true
+            }
+            Button("button.cancel", role: .cancel) {}
+        } message: {
+            Text("settings.deleteParts.alert.message")
+        }
         .fixedSize(horizontal: false, vertical: true)
         .frame(width: ViewWidth.medium)
     }

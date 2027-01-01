@@ -256,6 +256,15 @@ class FitGirlBuilderAndVerifyTests(unittest.TestCase):
             (out / 'Minecraft.Windows.exe').write_bytes(b'x' * 10000)
             self.assertEqual(fitgirl.find_game_executable(out), 'Minecraft.Windows.exe')
 
+    def test_required_tops_uses_given_file_list_without_reading_archives(self):
+        from unittest import mock
+        boom = AssertionError('archives must not be read')
+        with mock.patch.object(fitgirl.repack, 'find_archives', side_effect=boom), \
+             mock.patch.object(fitgirl.repack, 'map_archive', side_effect=boom):
+            tops = fitgirl._required_tops(Path('gone'), [],
+                                          archive_files={'DE/file.bin', 'movies.rpf'})
+        self.assertEqual(tops, {'de', 'movies.rpf'})
+
 
 class ShardEngineHelpersTests(unittest.TestCase):
     def test_clean_game_name_strips_repack_tag(self):

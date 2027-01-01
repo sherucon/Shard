@@ -76002,6 +76002,102 @@
         }
       }
     },
+    "settings.deleteParts.alert.confirm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Parts During Import"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Parts During Import"
+          }
+        }
+      }
+    },
+    "settings.deleteParts.alert.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shard will permanently delete each repack part as soon as it has been extracted. If an import fails or you cancel it, the deleted parts and the partly extracted game are both gone, and you will need to download the repack again."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shard will permanently delete each repack part as soon as it has been extracted. If an import fails or you cancel it, the deleted parts and the partly extracted game are both gone, and you will need to download the repack again."
+          }
+        }
+      }
+    },
+    "settings.deleteParts.alert.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete repack parts during import?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete repack parts during import?"
+          }
+        }
+      }
+    },
+    "settings.repack" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repack Import"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repack Import"
+          }
+        }
+      }
+    },
+    "settings.toggle.deleteParts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete repack parts after extracting them"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete repack parts after extracting them"
+          }
+        }
+      }
+    },
+    "settings.toggle.deleteParts.caption" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves disk space during import. Shard checks every part first, then deletes each one once it has been extracted."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves disk space during import. Shard checks every part first, then deletes each one once it has been extracted."
+          }
+        }
+      }
+    },
     "settings.gptk" : {
       "localizations" : {
         "ar" : {

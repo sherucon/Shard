@@ -10,6 +10,7 @@ Every method in a chain becomes a Stage:
 The repack's own arc.ini and cls-*.dll plugins decide which applies, so new repacks
 need no code changes as long as they use the same mechanisms.
 """
+import hashlib
 import json
 import re
 import shlex
@@ -71,6 +72,91 @@ def find_archives(source):
 def is_repack(source):
     source = Path(source)
     return source.is_dir() and (source / 'setup.exe').exists() and bool(find_archives(source))
+
+
+def read_part_hashes(source):
+    """Return {lower-cased part name: md5 hex} from fitgirl-bins.md5, or None without a manifest.
+
+    A manifest that exists but yields no entries is an error, not "no manifest":
+    treating it as absent would let parts be deleted unchecked.
+    """
+    source = Path(source)
+    for candidate in (source / 'MD5' / 'fitgirl-bins.md5', source / 'fitgirl-bins.md5'):
+        if not candidate.is_file():
+            continue
+        hashes = {}
+        for raw in candidate.read_text(encoding='utf-8-sig', errors='replace').splitlines():
+            line = raw.strip()
+            if not line or line.startswith(';'):
+                continue
+            fields = line.split(None, 1)
+            if len(fields) != 2 or not re.fullmatch(r'[0-9a-fA-F]{32}', fields[0]):
+                continue
+            name = fields[1].strip().lstrip('*').replace('\\', '/').split('/')[-1].strip()
+            if name:
+                hashes[name.lower()] = fields[0].lower()
+        if not hashes:
+            raise SystemExit(f'{candidate.name} could not be read, so repack parts cannot be checked; '
+                             'nothing was deleted')
+        return hashes
+    return None
+
+
+def verify_part_hashes(source, archives, progress=None, allowed_missing=None):
+    """Hash every part against fitgirl-bins.md5 before anything is deleted.
+
+    Returns False when the repack ships no manifest and True when every part
+    matches. Raises SystemExit naming every part that is wrong or unlisted.
+    ``progress(name, done_bytes, total_bytes)`` reports totals across all parts.
+    A part the manifest lists but the folder lacks is also an error (it may have
+    been deleted by an earlier run), unless ``allowed_missing(name)`` is true,
+    which is how optional parts that were never downloaded are let through.
+    """
+    hashes = read_part_hashes(source)
+    if hashes is None:
+        return False
+    archives = [Path(a) for a in archives]
+    total = sum(a.stat().st_size for a in archives)
+    done, bad = 0, []
+    on_disk = {p.name.lower() for p in Path(source).iterdir() if p.is_file()}
+    for name in sorted(hashes):
+        if name not in on_disk and not (allowed_missing and allowed_missing(name)):
+            bad.append(f'{name} (listed in fitgirl-bins.md5 but missing)')
+    for archive in archives:
+        expected = hashes.get(archive.name.lower())
+        if expected is None:
+            bad.append(f'{archive.name} (not listed in fitgirl-bins.md5)')
+            done += archive.stat().st_size
+            continue
+        digest = hashlib.md5()
+        with open(archive, 'rb') as fh:
+            while True:
+                chunk = fh.read(8 << 20)
+                if not chunk:
+                    break
+                digest.update(chunk)
+                done += len(chunk)
+                if progress:
+                    progress(archive.name, done, total)
+        if digest.hexdigest() != expected:
+            bad.append(f'{archive.name} (MD5 mismatch)')
+    if bad:
+        raise SystemExit('repack parts failed the MD5 check; nothing was deleted: ' + ', '.join(bad))
+    return True
+
+
+def peak_extra_bytes(parts):
+    """Peak free space needed when each part is deleted right after it is extracted.
+
+    ``parts`` is ``[(part_bytes, raw_bytes), ...]`` in extraction order, with the
+    parts already on the destination volume.
+    """
+    peak = extracted = freed = 0
+    for part_bytes, raw_bytes in parts:
+        extracted += raw_bytes
+        peak = max(peak, extracted - freed)
+        freed += part_bytes
+    return peak
 
 
 def extract_payload(source, dest):
