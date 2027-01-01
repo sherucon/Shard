@@ -74,6 +74,37 @@ def is_repack(source):
     return source.is_dir() and (source / 'setup.exe').exists() and bool(find_archives(source))
 
 
+# Written into the repack folder just before the first part is deleted. Without it a
+# repack with no fitgirl-bins.md5 still looks complete after a partial run.
+DELETED_MARKER = '.shard_parts_deleted'
+
+
+def record_deleted_part(source, name):
+    """Note in the repack folder that ``name`` is about to be deleted."""
+    marker = Path(source) / DELETED_MARKER
+    names = marker.read_text(errors='replace').split('\n') if marker.exists() else []
+    names = [n.strip() for n in names if n.strip()]
+    if name not in names:
+        names.append(name)
+    marker.write_text('\n'.join(names) + '\n')
+
+
+def missing_deleted_parts(source):
+    """Parts an earlier run deleted that are still gone (none once they are downloaded again)."""
+    source = Path(source)
+    marker = source / DELETED_MARKER
+    if not marker.is_file():
+        return []
+    present = {p.name.lower() for p in source.iterdir() if p.is_file()}
+    names = [n.strip() for n in marker.read_text(errors='replace').split('\n') if n.strip()]
+    return [n for n in names if n.lower() not in present]
+
+
+def deleted_parts_error(missing):
+    return ('An earlier import deleted part(s) of this repack: ' + ', '.join(missing)
+            + '. Download the repack again before importing it.')
+
+
 def read_part_hashes(source):
     """Return {lower-cased part name: md5 hex} from fitgirl-bins.md5, or None without a manifest.
 

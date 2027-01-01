@@ -403,6 +403,9 @@ class Extractor:
         state_file = self.work / 'extracted.json'
         done = json.loads(state_file.read_text()) if state_file.exists() else []
         skip = {name.lower() for name in (skip or [])}
+        gone = repack.missing_deleted_parts(self.source)
+        if gone:
+            raise SystemExit(repack.deleted_parts_error(gone))
         try:
             self.prepare()
             archives = [
@@ -501,6 +504,7 @@ class Extractor:
                     raise SystemExit(
                         f'{archive.name}: {f["path"]} is missing or the wrong size; part not deleted')
         try:
+            repack.record_deleted_part(self.source, archive.name)
             archive.unlink()
         except OSError as exc:
             log(f'{archive.name}: could not delete after extraction ({exc}); leaving it in place')

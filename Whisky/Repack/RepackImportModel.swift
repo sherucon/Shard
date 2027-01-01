@@ -21,6 +21,7 @@ final class RepackImportModel: ObservableObject {
     nonisolated static let deleteArchivesDefaultsKey = "shardDeleteArchivesAfterExtract"
     /// The engine stops when less than 8 GB is free (MIN_FREE_GB), so keep headroom above that.
     static let freeSpaceMarginBytes: Int64 = 10 << 30
+    static let deletedPartsMarkerName = ".shard_parts_deleted"
 
     @Published var stage: Stage = .chooseFolder
     @Published var selectedFolder: URL?
@@ -128,6 +129,19 @@ final class RepackImportModel: ObservableObject {
             candidate = parent
         }
         return candidate
+    }
+
+    /// True when an import deleted parts of the selected repack and they are still gone.
+    /// The engine lists each part in this hidden file just before deleting it.
+    var repackPartsDeleted: Bool {
+        guard let folder = selectedFolder else { return false }
+        let marker = folder.appendingPathComponent(Self.deletedPartsMarkerName)
+        guard let text = try? String(contentsOf: marker, encoding: .utf8) else { return false }
+        return text.split(whereSeparator: \.isNewline).contains { line in
+            let name = line.trimmingCharacters(in: .whitespaces)
+            return !name.isEmpty
+                && !FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path)
+        }
     }
 
     func probeFolder(_ url: URL) {
@@ -545,9 +559,9 @@ final class RepackImportModel: ObservableObject {
         createdBottleURL = nil
         currentBottle = nil
         isCancelling = false
-        if deletesArchives, let folder = selectedFolder {
-            // Parts may have been deleted by the run that just ended; the old report would
-            // still say they are all present and let a doomed import delete the rest.
+        if let folder = selectedFolder {
+            // Always check the folder again: the run that just ended may have deleted parts,
+            // and the old report would still say they are all present.
             probeFolder(folder)
             return
         }

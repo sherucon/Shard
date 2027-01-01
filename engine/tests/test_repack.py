@@ -270,7 +270,8 @@ class PeakSpaceTests(unittest.TestCase):
 class DeleteArchivesTests(unittest.TestCase):
     """Extractor.run with decoding faked: each block's files are written at their listed size."""
 
-    def _run(self, tmp, delete, hashes=True, short=(), skip=None, blocks=None, unlink_error=False):
+    def _run(self, tmp, delete, hashes=True, short=(), skip=None, blocks=None, unlink_error=False,
+             marker=None):
         from unittest import mock
         root = Path(tmp)
         src = root / 'src'
@@ -279,6 +280,9 @@ class DeleteArchivesTests(unittest.TestCase):
         for name in names:
             (src / name).write_bytes(b'part')
         (src / 'setup.exe').write_bytes(b'setup')
+        if marker is not None:
+            (src / repack.DELETED_MARKER).write_text(marker)
+        self.marker_at_unlink = {}
         blocks = blocks or {
             'fg-01.bin': [{'method': 'storing', 'offset': 0, 'compsize': 10,
                            'files': [{'path': 'data/one.dat', 'size': 5, 'dir': False}]}],
@@ -313,6 +317,9 @@ class DeleteArchivesTests(unittest.TestCase):
         real_unlink = Path.unlink
 
         def fake_unlink(path, *args, **kwargs):
+            if path.suffix == '.bin':
+                note = path.parent / repack.DELETED_MARKER
+                self.marker_at_unlink[path.name] = note.read_text() if note.exists() else None
             if unlink_error and path.suffix == '.bin':
                 raise PermissionError('locked')
             return real_unlink(path, *args, **kwargs)
@@ -392,6 +399,56 @@ class DeleteArchivesTests(unittest.TestCase):
             ex = self._run(tmp, delete=True, blocks=blocks)
             self.assertEqual(self._bins(), [])
             self.assertTrue((ex.out / 'emptydir').is_dir())
+
+
+    def test_marker_is_written_before_the_first_part_is_deleted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._run(tmp, delete=True)
+            self.assertEqual(self.marker_at_unlink['fg-01.bin'].split(), ['fg-01.bin'])
+            self.assertEqual(self.marker_at_unlink['fg-02.bin'].split(), ['fg-01.bin', 'fg-02.bin'])
+            self.assertTrue((self.src / repack.DELETED_MARKER).is_file())
+
+    def test_no_marker_without_the_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._run(tmp, delete=False)
+            self.assertFalse((self.src / repack.DELETED_MARKER).exists())
+
+    def test_run_refuses_a_repack_with_deleted_parts(self):
+        for delete in (True, False):
+            with tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaises(SystemExit) as caught:
+                    self._run(tmp, delete=delete, hashes=False, marker='fg-03.bin\n')
+                self.assertIn('fg-03.bin', str(caught.exception))
+                self.block_mock.assert_not_called()
+                self.assertEqual(self._bins(), ['fg-01.bin', 'fg-02.bin'])
+
+    def test_run_accepts_a_marker_whose_parts_are_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._run(tmp, delete=False, marker='fg-01.bin\n')
+            self.assertEqual(self.block_mock.call_count, 2)
+
+
+class DeletedMarkerTests(unittest.TestCase):
+    def test_no_marker_means_nothing_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(repack.missing_deleted_parts(tmp), [])
+
+    def test_recorded_part_that_is_gone_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            (src / 'fg-02.bin').write_bytes(b'x')
+            repack.record_deleted_part(src, 'fg-01.bin')
+            repack.record_deleted_part(src, 'fg-02.bin')
+            self.assertEqual(repack.missing_deleted_parts(src), ['fg-01.bin'])
+
+    def test_recording_the_same_part_twice_lists_it_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repack.record_deleted_part(tmp, 'fg-01.bin')
+            repack.record_deleted_part(tmp, 'fg-01.bin')
+            self.assertEqual((Path(tmp) / repack.DELETED_MARKER).read_text().split(), ['fg-01.bin'])
+
+    def test_marker_is_a_hidden_file(self):
+        self.assertTrue(repack.DELETED_MARKER.startswith('.'))
 
 
 if __name__ == '__main__':
