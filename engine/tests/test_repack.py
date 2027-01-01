@@ -447,6 +447,17 @@ class DeletedMarkerTests(unittest.TestCase):
             repack.record_deleted_part(tmp, 'fg-01.bin')
             self.assertEqual((Path(tmp) / repack.DELETED_MARKER).read_text().split(), ['fg-01.bin'])
 
+    def test_failed_marker_replace_keeps_previous_contents(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            repack.record_deleted_part(tmp, 'fg-01.bin')
+            with mock.patch.object(repack.os, 'replace', side_effect=OSError('disk full')):
+                with self.assertRaises(OSError):
+                    repack.record_deleted_part(tmp, 'fg-02.bin')
+            marker = Path(tmp) / repack.DELETED_MARKER
+            self.assertEqual(marker.read_text().split(), ['fg-01.bin'])
+            self.assertFalse((Path(tmp) / (repack.DELETED_MARKER + '.tmp')).exists())
+
     def test_marker_is_a_hidden_file(self):
         self.assertTrue(repack.DELETED_MARKER.startswith('.'))
 

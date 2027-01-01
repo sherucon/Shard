@@ -12,6 +12,7 @@ need no code changes as long as they use the same mechanisms.
 """
 import hashlib
 import json
+import os
 import re
 import shlex
 import shutil
@@ -86,7 +87,12 @@ def record_deleted_part(source, name):
     names = [n.strip() for n in names if n.strip()]
     if name not in names:
         names.append(name)
-    marker.write_text('\n'.join(names) + '\n')
+    tmp = marker.with_name(marker.name + '.tmp')
+    try:
+        tmp.write_text('\n'.join(names) + '\n')
+        os.replace(tmp, marker)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def missing_deleted_parts(source):

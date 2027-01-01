@@ -445,6 +445,7 @@ struct RepackImportView: View {
             Label("Extraction cancelled", systemImage: "xmark.circle.fill")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.secondary)
+            // TODO: Add these messages to Localizable.xcstrings with multi-language translations.
             Text(model.repackPartsDeleted
                  ? "The partial bottle and temporary extraction files were removed. Some repack parts had already been deleted, so download the repack again before importing it."
                  : "The partial bottle and temporary extraction files were removed. The repack folder was not modified.")
@@ -475,6 +476,7 @@ struct RepackImportView: View {
                     .font(.headline)
                 ExtractionLogView(logText: model.logText)
             }
+            // TODO: Add these messages to Localizable.xcstrings with multi-language translations.
             Text(model.repackPartsDeleted
                  ? "Some parts of this repack were deleted during an import. Download the repack again before importing it."
                  : "The repack folder was not modified. Check the folder contains setup.exe and all .bin parts.")
