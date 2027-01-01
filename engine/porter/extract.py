@@ -350,6 +350,41 @@ class Extractor:
         return ordered, provider_needed
 
     # ---------- nested FitGirl .fgpack archives ----------
+    def extract_nested_archive(self, archive, target_root, overall_total=0, sequence=0):
+        """Unpack one FreeArc archive into target_root and remove the wrapper."""
+        archive = Path(archive)
+        target_root = Path(target_root)
+        try:
+            rel = archive.relative_to(self.out)
+        except ValueError:
+            rel = Path(archive.name)
+        blocks = list(repack.map_archive(archive))
+        self.update(phase=f'post-processing: unpacking {rel.name}', file=str(rel),
+                    overall_done=overall_total, overall_total=overall_total)
+        log(f'nested archive {rel}: unpacking')
+        written_files = 0
+        for i, block in enumerate(blocks):
+            if block['compsize'] == 0:
+                for f in block['files']:
+                    if f['dir']:
+                        _safe_join(target_root, f['path']).mkdir(parents=True, exist_ok=True)
+                continue
+            label = f'nested-{sequence:02d}#{i}'
+            self.extract_block(archive, block, label, overall_base=overall_total,
+                               overall_total=overall_total, outdir=target_root,
+                               phase_name=f'post-processing: unpacking {rel.name}')
+            written_files += sum(1 for f in block['files'] if not f['dir'])
+        for block in blocks:
+            for f in block['files']:
+                if f['dir']:
+                    continue
+                dest = _safe_join(target_root, f['path'])
+                if not dest.is_file() or dest.stat().st_size != f['size']:
+                    raise SystemExit(f'nested archive {rel}: missing or wrong-sized output {f["path"]}')
+        archive.unlink(missing_ok=True)
+        log(f'[nested] {rel}: unpacked {written_files} file(s)')
+        return written_files
+
     def unpack_embedded_archives(self, overall_total=0):
         """Unpack FreeArc archives stored as *.fgpack inside the extracted game tree.
 
@@ -371,35 +406,12 @@ class Extractor:
                 break
             for archive in sorted(found):
                 seen.append(archive)
-                rel = archive.relative_to(self.out)
-                blocks = list(repack.map_archive(archive))
-                self.update(phase=f'post-processing: unpacking {rel.name}', file=str(rel),
-                            overall_done=overall_total, overall_total=overall_total)
-                log(f'nested archive {rel}: unpacking')
-                written_files = 0
-                for i, block in enumerate(blocks):
-                    if block['compsize'] == 0:
-                        for f in block['files']:
-                            if f['dir']:
-                                _safe_join(archive.parent, f['path']).mkdir(parents=True, exist_ok=True)
-                        continue
-                    label = f'nested-{len(seen):02d}#{i}'
-                    self.extract_block(archive, block, label, overall_base=overall_total,
-                                       overall_total=overall_total, outdir=archive.parent,
-                                       phase_name=f'post-processing: unpacking {rel.name}')
-                    written_files += sum(1 for f in block['files'] if not f['dir'])
-                for block in blocks:
-                    for f in block['files']:
-                        if f['dir']:
-                            continue
-                        dest = _safe_join(archive.parent, f['path'])
-                        if not dest.is_file() or dest.stat().st_size != f['size']:
-                            raise SystemExit(f'nested archive {rel}: missing or wrong-sized output {f["path"]}')
-                archive.unlink()
-                log(f'[nested] {rel}: unpacked {written_files} file(s)')
+                self.extract_nested_archive(archive, archive.parent,
+                                            overall_total=overall_total,
+                                            sequence=len(seen))
         return len(seen)
 
-    def run(self, after_extract=None, skip=None):
+    def run(self, after_extract=None, skip=None, unpack_embedded=True):
         state_file = self.work / 'extracted.json'
         done = json.loads(state_file.read_text()) if state_file.exists() else []
         skip = {name.lower() for name in (skip or [])}
@@ -473,7 +485,8 @@ class Extractor:
                         archive=archives[-1].name if archives else '',
                         archive_index=len(archives), archive_count=len(planned))
             self.verify(archives, self.archive_blocks)
-            self.unpack_embedded_archives(overall_total=overall_total)
+            if unpack_embedded:
+                self.unpack_embedded_archives(overall_total=overall_total)
             if after_extract is not None:
                 after_extract(self)
         finally:

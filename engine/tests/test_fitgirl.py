@@ -87,6 +87,27 @@ class FitGirlPostprocessTests(unittest.TestCase):
             self.assertNotIn('fitgirl2-path', staged[0].read_text())
             self.assertTrue(all('run.exe' not in line for line in dropped))
 
+    def test_command_list_inputs_in_subfolder_are_resolved_from_script_cwd(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'game'
+            tools = out / 'work' / 'work'
+            data = out / 'Data'
+            (data / 'm').mkdir(parents=True)
+            tools.mkdir(parents=True)
+            (tools / 'run.exe').write_bytes(b'')
+            (data / 'm' / '01.fgpack').write_bytes(b'x')
+            (tools / 'fitgirl01.txt').write_text(
+                'cmd /c ""fitgirl2-path\\work\\x.exe" m\\01.fgpack m\\01.fga"\n')
+            script = tools / 'build01.bat'
+            text = ('"fitgirl2-path\\work\\run.exe" " " http://bit.ly/fitgirl '
+                    '"fitgirl2-path\\work\\fitgirl01.txt" 0\r\n')
+            work = Path(tmp) / 'work'
+            patched, dropped, cwd = fitgirl.prepare_build_script(
+                text, out, script, work=work, base_cwd=data)
+            self.assertEqual(cwd.resolve(), data.resolve())
+            self.assertNotIn('skipped fitgirl01.txt', patched)
+            self.assertFalse(any('skipped fitgirl01.txt' in d for d in dropped))
+
     def test_skips_command_list_when_inputs_are_missing(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)

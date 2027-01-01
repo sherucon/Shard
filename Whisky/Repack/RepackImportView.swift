@@ -293,6 +293,12 @@ struct RepackImportView: View {
                 let cls = payload.clsPlugins?.count ?? 0
                 summaryRow("Extractor payload", "\(tools) tools, \(cls) CLS codec entries")
             }
+            if let plan = report.setupPlan, plan.available == true {
+                let count = plan.actionCount ?? plan.actions?.count ?? 0
+                summaryRow("Install plan", plan.usable == true
+                    ? "\(count) ordered setup steps"
+                    : "Legacy post-processing fallback")
+            }
             if let partManifest = report.partManifest {
                 let missing = report.partsMissing ?? []
                 summaryRow("Part manifest", missing.isEmpty ? "\(partManifest) — all parts present" : "\(partManifest) — missing \(missing.count)")

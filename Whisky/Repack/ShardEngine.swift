@@ -26,6 +26,20 @@ struct ShardPartInfo: Decodable, Identifiable, Sendable {
     let present: Bool
 }
 
+struct ShardSetupActionInfo: Decodable, Sendable {
+    let kind: String?
+    let label: String?
+}
+
+struct ShardSetupPlanInfo: Decodable, Sendable {
+    let available: Bool?
+    let usable: Bool?
+    let actionCount: Int?
+    let actions: [ShardSetupActionInfo]?
+    let warnings: [String]?
+    let errors: [String]?
+}
+
 struct ShardProbeReport: Decodable, Sendable {
     let ok: Bool
     let source: String?
@@ -39,6 +53,7 @@ struct ShardProbeReport: Decodable, Sendable {
     let fileCount: Int?
     let methods: [String]?
     let payload: ShardPayloadInfo?
+    let setupPlan: ShardSetupPlanInfo?
     let scriptsExpected: [String]?
     let md5Manifests: [String]?
     let partManifest: String?

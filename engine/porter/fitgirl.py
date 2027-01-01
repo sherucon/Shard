@@ -145,15 +145,21 @@ def build_file_index(outdir):
     return index
 
 
-def infer_command_cwd(lines, outdir, index):
+def infer_command_cwd(lines, outdir, index, base_cwd=None):
     """Choose the directory relative file references in a command list live in.
 
     FitGirl's installer runs build scripts with a per-script working directory
-    (game root for most games, a temp/NN folder for chunk lists). The command
-    lists reference their inputs by bare file name, so the directory holding
-    those inputs is the working directory. Returns (cwd, found_any_input).
+    (game root for most games, a temp/NN folder for chunk lists, Data/ for
+    some games). The command lists reference their inputs by bare file name
+    or by relative path under that working directory. Returns
+    (cwd, found_any_input).
     """
     out = Path(outdir)
+    base = Path(base_cwd) if base_cwd is not None else None
+    roots = []
+    for root in (base, out):
+        if root is not None and root not in roots:
+            roots.append(root)
     votes = Counter()
     for line in lines:
         for raw in TOKEN.findall(line):
@@ -171,14 +177,41 @@ def infer_command_cwd(lines, outdir, index):
             if not name:
                 continue
             if '/' in rel:
-                candidate = out / rel
-                if candidate.exists():
-                    votes[candidate.parent] += 1
-            elif name in index:
-                for folder in index[name]:
-                    votes[folder] += 1
+                matched = False
+                for root in roots:
+                    candidate = root / rel
+                    if candidate.exists():
+                        votes[root] += 1
+                        matched = True
+                if matched:
+                    continue
+                # The script may run in a subfolder (for example Data/) while
+                # the command list omits that prefix (m\01.fgpack). Match the
+                # token's path suffix against files anywhere in the game tree.
+                rel_parts = [p.lower() for p in rel.replace('\\', '/').split('/') if p]
+                for folder in index.get(name, []):
+                    try:
+                        file_rel = (folder / name).relative_to(out)
+                    except ValueError:
+                        continue
+                    file_parts = [p.lower() for p in file_rel.parts]
+                    if rel_parts and file_parts[-len(rel_parts):] == rel_parts:
+                        cwd_candidate = folder
+                        for _ in rel_parts[:-1]:
+                            cwd_candidate = cwd_candidate.parent
+                        try:
+                            cwd_candidate.relative_to(out)
+                        except ValueError:
+                            continue
+                        votes[cwd_candidate] += 1
+            else:
+                if base is not None and (base / name).exists():
+                    votes[base] += 1
+                elif name in index:
+                    for folder in index[name]:
+                        votes[folder] += 1
     if not votes:
-        return out, False
+        return base if base is not None else out, False
     return votes.most_common(1)[0][0], True
 
 
@@ -266,7 +299,7 @@ def _target_workers(nlines):
     return max(1, min(8, os.cpu_count() or 4))
 
 
-def prepare_build_script(text, outdir, script, work=None):
+def prepare_build_script(text, outdir, script, work=None, base_cwd=None):
     """Patch a FitGirl batch script and return (patched_text, dropped, cwd).
 
     - rewrites ``fitgirl2-path`` to the real tool directory;
@@ -279,6 +312,12 @@ def prepare_build_script(text, outdir, script, work=None):
     tools_dir = _tool_work_dir(out, script)
     tools_parent = tools_dir.parent
     index = build_file_index(out)
+    base_cwd_path = Path(base_cwd) if base_cwd is not None else None
+    if base_cwd_path is not None:
+        try:
+            base_cwd_path.resolve().relative_to(out.resolve())
+        except ValueError:
+            base_cwd_path = None
     stage_dir = (Path(work) if work else out / 'work' / 'shard') / 'scripts' / 'cmdlists'
     patched = text.replace('fitgirl2-path', windows_path(tools_parent))
 
@@ -307,9 +346,10 @@ def prepare_build_script(text, outdir, script, work=None):
             raw_txt = host_txt.read_text(encoding='cp1252', errors='replace')
             cmd_lines, cmd_dropped = _sanitize_command_list(raw_txt, tools_parent)
             dropped.extend(cmd_dropped)
-            cmd_cwd, found = infer_command_cwd(cmd_lines, out, index)
+            cmd_cwd, found = infer_command_cwd(cmd_lines, out, index, base_cwd=base_cwd_path)
             if not found:
-                dropped.append(line)
+                dropped.append(f'{host_txt.name}: input files were not extracted '
+                               '(missing optional part?)')
                 lines.append(
                     f'rem [shard] skipped {host_txt.name}: its input files were not extracted '
                     '(missing optional part?)'
@@ -338,8 +378,8 @@ def prepare_build_script(text, outdir, script, work=None):
     if cmd_cwds:
         cwd = Counter(cmd_cwds).most_common(1)[0][0]
     else:
-        inferred, found = infer_command_cwd(lines, out, index)
-        cwd = inferred if found else out
+        inferred, found = infer_command_cwd(lines, out, index, base_cwd=base_cwd_path)
+        cwd = inferred if found else (base_cwd_path if base_cwd_path is not None else out)
     lines = _neutralize_wait_loops(lines, out, cwd, dropped)
     return '@echo off\r\n' + '\n'.join(lines) + '\n', dropped, cwd
 
@@ -363,16 +403,22 @@ def _log_tail(path, offset, max_bytes=4000):
 
 
 def _run_batch(script, outdir, env, work, log_handle, status_fn=None, strict=True,
-               cwd=None, log=None):
+               cwd=None, log=None, base_cwd=None):
     out = Path(outdir)
     text = script.read_text(encoding='cp1252', errors='replace')
-    patched, dropped, inferred_cwd = prepare_build_script(text, out, script, work=work)
+    patched, dropped, inferred_cwd = prepare_build_script(
+        text, out, script, work=work, base_cwd=base_cwd if base_cwd is not None else cwd
+    )
     run_cwd = Path(cwd) if cwd is not None else inferred_cwd
     if dropped:
+        for item in dropped:
+            log_handle.write(f'[shard] {script.name}: skipped {item}\n'.encode(
+                'cp1252', errors='replace'))
         log_handle.write(f'[shard] skipped {len(dropped)} line(s) in {script.name}\n'.encode())
         log_handle.flush()
         if log:
-            log(f'{script.name}: skipped {len(dropped)} unsupported/missing line(s)')
+            sample = '; '.join(dropped[:3]) + (f' (+{len(dropped) - 3} more)' if len(dropped) > 3 else '')
+            log(f'{script.name}: skipped {len(dropped)} unsupported/missing line(s): {sample}')
     if log:
         log(f'post-processing: running {script.name} in {run_cwd}')
     stage_dir = Path(work) / 'scripts'
@@ -446,6 +492,69 @@ def find_builder_exe(payload_root):
     return None
 
 
+def run_builder_map(map_path, env, work, payload_root, log, status_fn=None):
+    """Rebuild one Wwise *.pck from its *.pck.map/*.pck.sml and *.fga chunks."""
+    map_path = Path(map_path)
+    base_name = map_path.name[:-len('.map')]           # 01.pck
+    sml_path = map_path.with_name(base_name + '.sml')  # 01.pck.sml
+    entries = parse_pck_map(map_path)
+    map_dir = map_path.parent
+    fgas = []
+    missing = []
+    for name, _offset in entries:
+        path = map_dir / name
+        if path.is_file():
+            fgas.append(path)
+        else:
+            missing.append(name)
+    if not entries:
+        return False
+    if not fgas and missing:
+        log(f'builder: skipping {base_name}; none of its {len(missing)} resource(s) were generated')
+        return False
+    if missing:
+        sample = ', '.join(missing[:3])
+        raise RuntimeError(
+            f'{base_name}: {len(missing)} generated resource(s) missing before PCK build '
+            f'(e.g. {sample}); a build script step failed or an input part is missing'
+        )
+    if not sml_path.is_file():
+        raise RuntimeError(f'{base_name}: missing {sml_path.name} for PCK build')
+    builder = find_builder_exe(payload_root)
+    if not builder:
+        raise RuntimeError(f'{base_name}: setup payload does not contain builder.exe')
+    logs = Path(work) / 'logs'
+    logs.mkdir(parents=True, exist_ok=True)
+    output = map_dir / base_name
+    output.unlink(missing_ok=True)
+    expected_size = sml_path.stat().st_size + sum(p.stat().st_size for p in fgas)
+    log_path = logs / f'builder-{base_name}.log'
+    if status_fn:
+        status_fn(phase=f'post-processing: building {base_name}')
+    wine = os.path.join(env['PORTER_WINE'], 'wine')
+    started = time.time()
+    with open(log_path, 'wb') as log_handle:
+        proc = subprocess.Popen([wine, windows_path(builder), base_name], cwd=str(map_dir),
+                                env=env, stdin=subprocess.DEVNULL, stdout=log_handle,
+                                stderr=subprocess.STDOUT)
+        while proc.poll() is None:
+            if status_fn:
+                status_fn(phase=f'post-processing: building {base_name}',
+                          seconds=int(time.time() - started))
+            time.sleep(1)
+    text = log_path.read_text('cp1252', errors='replace')
+    if proc.returncode != 0 or 'Fatal error' in text or not output.is_file():
+        detail = '; '.join(l for l in text.splitlines() if l.strip())[-500:]
+        raise RuntimeError(f'{base_name}: builder failed ({detail or "no output"})')
+    if output.stat().st_size != expected_size:
+        raise RuntimeError(
+            f'{base_name}: builder produced {output.stat().st_size} bytes, expected {expected_size}'
+        )
+    log(f'builder: {base_name} written ({output.stat().st_size / 1e9:.2f} GB from '
+        f'{len(fgas)} chunk(s) + {sml_path.stat().st_size / 1e9:.2f} GB base)')
+    return True
+
+
 def run_builders(outdir, env, work, payload_root, log, status_fn=None):
     """Rebuild every Wwise *.pck from its *.pck.map/*.pck.sml and *.fga chunks."""
     out = Path(outdir)
@@ -455,68 +564,9 @@ def run_builders(outdir, env, work, payload_root, log, status_fn=None):
         if any(part.lower() in ('work', 'mover', 'restore') for part in rel.parts[:-1]):
             continue
         maps.append(map_path)
-    if not maps:
-        return 0
-    builder = find_builder_exe(payload_root)
-    logs = Path(work) / 'logs'
-    logs.mkdir(parents=True, exist_ok=True)
     built = 0
     for map_path in maps:
-        base_name = map_path.name[:-len('.map')]           # 01.pck
-        sml_path = map_path.with_name(base_name + '.sml')  # 01.pck.sml
-        entries = parse_pck_map(map_path)
-        map_dir = map_path.parent
-        fgas = []
-        missing = []
-        for name, _offset in entries:
-            path = map_dir / name
-            if path.is_file():
-                fgas.append(path)
-            else:
-                missing.append(name)
-        if not entries:
-            continue
-        if not fgas and missing:
-            log(f'builder: skipping {base_name}; none of its {len(missing)} resource(s) were generated')
-            continue
-        if missing:
-            sample = ', '.join(missing[:3])
-            raise RuntimeError(
-                f'{base_name}: {len(missing)} generated resource(s) missing before PCK build '
-                f'(e.g. {sample}); a build script step failed or an input part is missing'
-            )
-        if not sml_path.is_file():
-            raise RuntimeError(f'{base_name}: missing {sml_path.name} for PCK build')
-        if not builder:
-            raise RuntimeError(f'{base_name}: setup payload does not contain builder.exe')
-        output = map_dir / base_name
-        output.unlink(missing_ok=True)
-        expected_size = sml_path.stat().st_size + sum(p.stat().st_size for p in fgas)
-        log_path = logs / f'builder-{base_name}.log'
-        if status_fn:
-            status_fn(phase=f'post-processing: building {base_name}')
-        wine = os.path.join(env['PORTER_WINE'], 'wine')
-        started = time.time()
-        with open(log_path, 'wb') as log_handle:
-            proc = subprocess.Popen([wine, windows_path(builder), base_name], cwd=str(map_dir),
-                                    env=env, stdin=subprocess.DEVNULL, stdout=log_handle,
-                                    stderr=subprocess.STDOUT)
-            while proc.poll() is None:
-                if status_fn:
-                    status_fn(phase=f'post-processing: building {base_name}',
-                              seconds=int(time.time() - started))
-                time.sleep(1)
-        text = log_path.read_text('cp1252', errors='replace')
-        if proc.returncode != 0 or 'Fatal error' in text or not output.is_file():
-            detail = '; '.join(l for l in text.splitlines() if l.strip())[-500:]
-            raise RuntimeError(f'{base_name}: builder failed ({detail or "no output"})')
-        if output.stat().st_size != expected_size:
-            raise RuntimeError(
-                f'{base_name}: builder produced {output.stat().st_size} bytes, expected {expected_size}'
-            )
-        built += 1
-        log(f'builder: {base_name} written ({output.stat().st_size / 1e9:.2f} GB from '
-            f'{len(fgas)} chunk(s) + {sml_path.stat().st_size / 1e9:.2f} GB base)')
+        built += run_builder_map(map_path, env, work, payload_root, log, status_fn)
     return built
 
 
@@ -880,18 +930,278 @@ def find_game_executable(outdir):
     return candidates[0][3].relative_to(out).as_posix()
 
 
-# ---------- top-level orchestration ----------
-def postprocess(outdir, env, work, log, status_fn=None, source=None, skip=None, payload_root=None,
-                archive_files=None):
-    """Run every FitGirl post-extraction step and verify the finished install.
+# ---------- setup.exe plan replay ----------
+def _preserve_postprocess_inputs(outdir, work):
+    """Keep pristine build/mover/restore inputs under work for recovery."""
+    out = Path(outdir)
+    dest = Path(work) / 'scripts' / 'originals'
+    try:
+        for pattern in ('build*.bat', 'fitgirl*.txt'):
+            for folder in (out / 'work' / 'work', out / 'work'):
+                if not folder.is_dir():
+                    continue
+                for path in folder.glob(pattern):
+                    target = dest / path.parent.relative_to(out) / path.name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    if not target.exists():
+                        shutil.copy2(path, target)
+        for rel_dir in ('mover', 'restore'):
+            folder = out / rel_dir
+            if not folder.is_dir():
+                continue
+            for path in folder.glob('*.bat'):
+                target = dest / rel_dir / path.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if not target.exists():
+                    shutil.copy2(path, target)
+    except OSError:
+        pass
 
-    Returns True when any installer-specific step ran.
-    """
+
+def _resolve_plan_path(outdir, rel):
+    out = Path(outdir).resolve()
+    path = (out / str(rel).replace('\\', '/')).resolve()
+    try:
+        path.relative_to(out)
+    except ValueError as exc:
+        raise RuntimeError(f'setup plan path escaped the game folder: {rel}') from exc
+    return path
+
+
+def _resolve_temp_literal(outdir, payload_root, temp_bases, literal):
+    """Resolve a {tmp}\\... literal to the extracted helper/script on disk."""
+    out = Path(outdir)
+    text = str(literal).strip().strip('"')
+    m = re.match(r'^\{tmp\}[\\/](.*)$', text, re.I)
+    if not m:
+        return None
+    rest = m.group(1).replace('\\', '/').strip('/')
+    candidates = []
+    if payload_root:
+        candidates.append(Path(payload_root) / 'tmp' / rest)
+    for base in reversed(temp_bases or []):
+        if base:
+            candidates.append(out / base / rest)
+            candidates.append(out / base / base / rest)
+    candidates.append(out / 'work' / 'work' / rest)
+    candidates.append(out / rest)
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _run_plan_process(cmd, cwd, env, log_handle, status_fn, phase, timeout_note=None):
+    log_handle.flush()
+    started = time.time()
+    proc = subprocess.Popen(cmd, cwd=str(cwd), env=env, stdin=subprocess.DEVNULL,
+                            stdout=log_handle, stderr=subprocess.STDOUT)
+    while proc.poll() is None:
+        if status_fn:
+            status_fn(phase=phase, seconds=int(time.time() - started))
+        time.sleep(1)
+    log_handle.flush()
+    return proc.returncode
+
+
+def _safe_replay_shell(command):
+    for part in [p.strip() for p in re.split(r'&&', command) if p.strip()]:
+        tokens = [_unquote(t) for t in TOKEN.findall(part)]
+        if not tokens:
+            continue
+        head = tokens[0].lower()
+        if head not in ('del', 'rd', 'rmdir', 'move', 'copy', 'md', 'mkdir'):
+            raise RuntimeError(f'refusing unsupported setup command: {part}')
+        if '%' in part or '{' in part or re.search(r'[<>|^]', part):
+            raise RuntimeError(f'refusing unsafe setup command characters: {part}')
+        for tok in tokens[1:]:
+            if tok.startswith('/'):
+                continue
+            if re.match(r'^[A-Za-z]:', tok) or tok.startswith('\\\\') or '..' in tok.replace('\\', '/').split('/'):
+                raise RuntimeError(f'refusing unsafe setup command path: {part}')
+    return command
+
+
+def _run_plan_shell(command, run_cwd, env, log_handle, status_fn, label, log):
+    _safe_replay_shell(command)
+    wine = os.path.join(env['PORTER_WINE'], 'wine')
+    if status_fn:
+        status_fn(phase=f'post-processing: {label}')
+    code = _run_plan_process([wine, 'cmd', '/c', command], run_cwd, env, log_handle,
+                             status_fn, f'post-processing: {label}')
+    if code != 0:
+        log_handle.write(f'[shard] warning: setup command exited {code}: {command}\n'.encode(
+            'cp1252', errors='replace'))
+        log_handle.flush()
+
+
+def _run_plan_helper(action, outdir, env, work, payload_root, temp_bases,
+                     log_handle, status_fn, log):
+    out = Path(outdir)
+    run_cwd = _resolve_plan_path(out, action.workdir) if action.workdir else out.resolve()
+    run_cwd.mkdir(parents=True, exist_ok=True)
+    tool_path = _resolve_temp_literal(out, payload_root, temp_bases, action.tool)
+    if tool_path is None:
+        log(f'setup plan: skipping {action.label}; helper {action.tool} not found')
+        log_handle.write(f'[shard] skipped {action.label}: helper {action.tool} not found\n'.encode())
+        log_handle.flush()
+        return False
+    parts = [p.strip() for p in re.split(r'&&', action.args) if p.strip()]
+    if not parts:
+        return False
+    tool_name = Path(tool_path).name.lower()
+    if status_fn:
+        status_fn(phase=f'post-processing: {action.label}')
+    log(f'post-processing: {action.label} in {run_cwd}')
+    if tool_name == 'builder.exe':
+        args = [_unquote(t) for t in TOKEN.findall(parts[0])]
+        if not args:
+            return False
+        base_name = args[0].replace('\\', '/')
+        map_path = run_cwd / (base_name + '.map')
+        if not map_path.is_file():
+            resolved = _resolve_ci(run_cwd, base_name + '.map')
+            if resolved is None or not resolved.is_file():
+                log(f'setup plan: skipping builder {base_name}: map file not found')
+                return False
+            map_path = resolved
+        built = run_builder_map(map_path, env, work, payload_root, log, status_fn)
+        followups = ' && '.join(parts[1:])
+        if built and followups:
+            _run_plan_shell(followups, run_cwd, env, log_handle, status_fn,
+                            action.label, log)
+        return built
+    args = [_unquote(tok) for tok in TOKEN.findall(parts[0])]
+    code = _run_plan_process(
+        [os.path.join(env['PORTER_WINE'], 'wine'), windows_path(tool_path), *args],
+        run_cwd, env, log_handle, status_fn, f'post-processing: {action.label}')
+    if code != 0:
+        log_handle.write(f'[shard] warning: {action.label} exited {code}\n'.encode())
+        log_handle.flush()
+        return True
+    followups = ' && '.join(parts[1:])
+    if followups:
+        _run_plan_shell(followups, run_cwd, env, log_handle, status_fn, action.label, log)
+    return True
+
+
+def _run_plan_batch(action, outdir, env, work, payload_root, temp_bases,
+                    log_handle, status_fn, log):
+    out = Path(outdir)
+    script_path = _resolve_temp_literal(out, payload_root, temp_bases, action.script)
+    if script_path is None:
+        log(f'setup plan: skipping {action.label}; script {action.script} not found')
+        log_handle.write(f'[shard] skipped {action.label}: {action.script} not found\n'.encode())
+        log_handle.flush()
+        return False
+    run_cwd = _resolve_plan_path(out, action.workdir) if action.workdir else out.resolve()
+    run_cwd.mkdir(parents=True, exist_ok=True)
+    name = script_path.name.lower()
+    strict = action.kind == 'build_script'
+    if action.kind == 'batch_call' and (name == 'mover.bat' or name.startswith('restore')):
+        strict = False
+    code = _run_batch(script_path, out, env, work, log_handle, status_fn,
+                      strict=strict, cwd=run_cwd, log=log, base_cwd=run_cwd)
+    if code != 0 and not strict:
+        log(f'{script_path.name}: exited {code} (optional step; final hash check will decide)')
+    return True
+
+
+def _run_plan_unpack(action, outdir, extractor, log_handle, status_fn, log, sequence=0):
+    out = Path(outdir)
+    archive = _resolve_ci(out, action.archive)
+    if archive is None or not archive.is_file():
+        log(f'setup plan: skipping unpack {action.archive}; archive not found')
+        log_handle.write(f'[shard] skipped unpack {action.archive}: archive not found\n'.encode())
+        log_handle.flush()
+        return False
+    target = _resolve_plan_path(out, action.target) if action.target else out.resolve()
+    target.mkdir(parents=True, exist_ok=True)
+    if extractor is None:
+        log(f'setup plan: cannot unpack {action.archive} without extractor')
+        return False
+    if status_fn:
+        status_fn(phase=f'post-processing: unpacking {archive.name}')
+    log(f'post-processing: unpacking {action.archive} into {action.target or "."}')
+    extractor.extract_nested_archive(archive, target, sequence=sequence)
+    return True
+
+
+def postprocess_plan(outdir, env, work, log, plan, status_fn=None, source=None, skip=None,
+                     payload_root=None, extractor=None, archive_files=None):
     out = Path(outdir)
     work = Path(work)
     did = False
     if payload_root:
         did = overlay_app(payload_root, out, log) > 0 or did
+    logs = work / 'logs'
+    logs.mkdir(parents=True, exist_ok=True)
+    scripts_dir = work / 'scripts'
+    scripts_dir.mkdir(parents=True, exist_ok=True)
+    _preserve_postprocess_inputs(out, work)
+    try:
+        import json
+        (scripts_dir / 'setup_plan.json').write_text(
+            json.dumps(plan.summary(), indent=2), encoding='utf-8')
+    except Exception:
+        pass
+    log_path = logs / 'fitgirl-postprocess.log'
+    temp_bases = list(getattr(plan, 'temp_bases', []) or [])
+    run_kinds = {'build_script', 'batch_call', 'helper', 'shell', 'unpack_archive'}
+    unpack_sequence = 0
+    with open(log_path, 'ab') as log_handle:
+        for action in plan.actions:
+            if action.kind in ('extract_volume', 'extract_temp_volume'):
+                continue
+            if status_fn:
+                status_fn(phase=f'post-processing: {action.label}')
+            if action.kind in ('build_script', 'batch_call'):
+                did = _run_plan_batch(action, out, env, work, payload_root, temp_bases,
+                                      log_handle, status_fn, log) or did
+            elif action.kind == 'helper':
+                did = _run_plan_helper(action, out, env, work, payload_root, temp_bases,
+                                       log_handle, status_fn, log) or did
+            elif action.kind == 'shell':
+                _run_plan_shell(action.command, _resolve_plan_path(out, action.workdir)
+                                if action.workdir else out.resolve(),
+                                env, log_handle, status_fn, action.label, log)
+                did = True
+            elif action.kind == 'unpack_archive':
+                unpack_sequence += 1
+                did = _run_plan_unpack(action, out, extractor, log_handle,
+                                       status_fn, log, sequence=unpack_sequence) or did
+            elif action.kind in run_kinds:
+                log(f'setup plan: skipping unsupported action {action.kind}')
+    verify_fitgirl_files(out, source, skip, payload_root, work, log, status_fn,
+                         archive_files=archive_files)
+    if status_fn:
+        status_fn(phase='cleaning FitGirl staging folders')
+    shutil.rmtree(out / 'work', ignore_errors=True)
+    shutil.rmtree(out / 'mover', ignore_errors=True)
+    shutil.rmtree(out / 'restore', ignore_errors=True)
+    (out / 'done.rpf').unlink(missing_ok=True)
+    if did:
+        log(f'FitGirl post-processing complete ({len(plan.actions)} setup plan step(s))')
+    return did
+
+
+# ---------- top-level orchestration ----------
+def postprocess(outdir, env, work, log, status_fn=None, source=None, skip=None,
+                payload_root=None, archive_files=None, plan=None, extractor=None):
+    """Run every FitGirl post-extraction step and verify the finished install.
+
+    Returns True when any installer-specific step ran.
+    """
+    if plan is not None and getattr(plan, 'usable', False):
+        return postprocess_plan(outdir, env, work, log, plan, status_fn=status_fn,
+                                source=source, skip=skip, payload_root=payload_root,
+                                extractor=extractor, archive_files=archive_files)
+    out = Path(outdir)
+    work = Path(work)
+    did = False
+    if payload_root:
+        did = overlay_app(payload_root, out, log) > 0 or did
+    _preserve_postprocess_inputs(out, work)
 
     builds, movers = find_postprocess_scripts(out)
     restores = find_restore_scripts(out)
@@ -922,6 +1232,7 @@ def postprocess(outdir, env, work, log, status_fn=None, source=None, skip=None, 
         status_fn(phase='cleaning FitGirl staging folders')
     shutil.rmtree(out / 'work', ignore_errors=True)
     shutil.rmtree(out / 'mover', ignore_errors=True)
+    shutil.rmtree(out / 'restore', ignore_errors=True)
     (out / 'done.rpf').unlink(missing_ok=True)
     if did:
         log(f'FitGirl post-processing complete ({len(builds)} build, '

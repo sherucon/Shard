@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from porter import fitgirl, paths, repack  # noqa: E402
+from porter import fitgirl, paths, repack, setup_plan  # noqa: E402
 from porter.extract import Extractor  # noqa: E402
 from porter.runtime import log  # noqa: E402
 
@@ -90,6 +90,7 @@ def probe(source, work):
         'file_count': 0,
         'methods': [],
         'payload': {},
+        'setup_plan': {},
         'scripts_expected': [],
         'md5_manifests': [],
         'part_manifest': None,
@@ -222,6 +223,15 @@ def probe(source, work):
         result['errors'].append('No FreeArc blocks could be mapped from the .bin parts.')
         return result
 
+    # Read the compiled install script so review can show the real order of
+    # build scripts, helpers and nested archive steps. Failure falls back to
+    # the legacy post-processing path.
+    plan = setup_plan.parse_setup(setup)
+    if plan.actions or plan.warnings or plan.errors:
+        result['setup_plan'] = plan.summary()
+    result['warnings'].extend(plan.warnings)
+    result['warnings'].extend(plan.errors)
+
     # Preflight every selected archive's method chain against the payload's
     # actual decoders, so unsupported codecs fail during review, not midway.
     if payload_tmp is not None:
@@ -283,6 +293,17 @@ def extract(source, outdir, work, jobs, skip=None, delete_archives=False):
     write_status(status_path, phase='preparing', source=str(source), output=str(outdir))
     log(f'Shard engine: extracting {source.name} -> {outdir}')
 
+    plan = setup_plan.parse_setup(source / 'setup.exe') if (source / 'setup.exe').is_file() else None
+    use_plan = bool(plan and plan.usable)
+    if use_plan:
+        log(f'setup plan: {len(plan.actions)} ordered install step(s)')
+        for warning in plan.warnings:
+            log(f'setup plan warning: {warning}')
+    elif plan and (plan.warnings or plan.errors):
+        log('setup plan unavailable; using legacy FitGirl post-processing: '
+            + '; '.join((plan.errors or plan.warnings)[:2]))
+    plan_unpacks = use_plan and any(a.kind == 'unpack_archive' for a in plan.actions)
+    result['setup_plan_used'] = use_plan
     extractor = Extractor(source, work, outdir, status_path=status_path,
                           delete_archives=delete_archives)
     extractor.allowed_missing = is_optional_part
@@ -302,9 +323,11 @@ def extract(source, outdir, work, jobs, skip=None, delete_archives=False):
                 ex.out, ex.env, ex.work, log, status_fn=status_fn,
                 source=ex.source, skip=skip, payload_root=getattr(ex, 'payload_root', None),
                 archive_files=archive_files,
+                plan=plan if use_plan else None, extractor=ex
             )
 
-        extractor.run(after_extract=after_extract, skip=skip)
+        extractor.run(after_extract=after_extract, skip=skip,
+                      unpack_embedded=not plan_unpacks)
         result['ok'] = True
         result['game_executable'] = fitgirl.find_game_executable(outdir)
         result['seconds'] = int(time.time() - started)
